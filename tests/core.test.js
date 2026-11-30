@@ -1561,6 +1561,16 @@ test('VPS production hardening: cache headers for SW/ONNX and valid PM2 ecosyste
     assert.equal(swRes.headers.get('cache-control'), 'no-cache');
     await swRes.text();
 
+    const cssRes = await fetch(`${base}/css/styles.css?v=47`);
+    assert.equal(cssRes.status, 200);
+    assert.equal(cssRes.headers.get('cache-control'), 'no-cache');
+    await cssRes.text();
+
+    const jsRes = await fetch(`${base}/js/app.js?v=47`);
+    assert.equal(jsRes.status, 200);
+    assert.equal(jsRes.headers.get('cache-control'), 'no-cache');
+    await jsRes.text();
+
     const onnxRes = await fetch(`${base}/models/tracknet3_fp16.onnx`);
     assert.equal(onnxRes.status, 200);
     assert.equal(onnxRes.headers.get('cache-control'), 'public, max-age=604800');

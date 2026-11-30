@@ -496,9 +496,8 @@ function createRequestHandler(options = {}) {
         return res.end(err && err.code === 'ENOENT' ? 'Not Found' : 'Server Error');
       }
       const ext = path.extname(fullPath).toLowerCase();
-      const baseName = path.basename(fullPath);
       let cacheControl = 'public, max-age=3600';
-      if (ext === '.html' || baseName === 'sw.js') {
+      if (ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json' || ext === '.webmanifest') {
         cacheControl = 'no-cache';
       } else if (ext === '.onnx' || ext === '.wasm' || ext === '.svg') {
         cacheControl = 'public, max-age=604800';

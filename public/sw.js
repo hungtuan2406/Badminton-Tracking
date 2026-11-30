@@ -1,17 +1,17 @@
-const CACHE_NAME = 'badminton-vision-v46';
+const CACHE_NAME = 'badminton-vision-v47';
 const ASSETS = [
   '/',
   '/index.html',
-  '/css/styles.css',
-  '/js/homography.js',
-  '/js/court-detector.js',
-  '/js/scoring.js',
-  '/js/cv-engine.js',
-  '/js/ai-pose.js',
-  '/js/shuttle-ai.js',
-  '/js/audio.js',
-  '/js/webm-fix.js',
-  '/js/app.js',
+  '/css/styles.css?v=47',
+  '/js/homography.js?v=47',
+  '/js/court-detector.js?v=47',
+  '/js/scoring.js?v=47',
+  '/js/cv-engine.js?v=47',
+  '/js/ai-pose.js?v=47',
+  '/js/shuttle-ai.js?v=47',
+  '/js/audio.js?v=47',
+  '/js/webm-fix.js?v=47',
+  '/js/app.js?v=47',
   '/manifest.json',
   '/icon.svg'
 ];
