@@ -194,23 +194,17 @@
   const speedBtns = document.querySelectorAll('.speed-btn');
   let activeHistoryMatchId = null;
 
-  // Auth & Account UI Refs
-  const railGuestBox = document.getElementById('railGuestBox');
-  const railUserBox = document.getElementById('railUserBox');
+  // Auth & Account Gate Refs
+  const authBootSplash = document.getElementById('authBootSplash');
+  const authLandingScreen = document.getElementById('authLandingScreen');
+  const proAppShell = document.getElementById('proAppShell');
   const railUserAvatar = document.getElementById('railUserAvatar');
   const railUserInitials = document.getElementById('railUserInitials');
   const railUserName = document.getElementById('railUserName');
   const railUserEmail = document.getElementById('railUserEmail');
-  const btnOpenAuthModal = document.getElementById('btnOpenAuthModal');
   const btnLogout = document.getElementById('btnLogout');
-  const historyAuthGate = document.getElementById('historyAuthGate');
-  const pendingSaveBanner = document.getElementById('pendingSaveBanner');
-  const historyGoogleBtnWrap = document.getElementById('historyGoogleBtnWrap');
-  const btnHistoryLogin = document.getElementById('btnHistoryLogin');
-  const btnHistoryRegister = document.getElementById('btnHistoryRegister');
-  const authModal = document.getElementById('authModal');
   const authModalTitle = document.getElementById('authModalTitle');
-  const btnCloseAuthModal = document.getElementById('btnCloseAuthModal');
+  const authPortalSub = document.getElementById('authPortalSub');
   const modalGoogleBtnWrap = document.getElementById('modalGoogleBtnWrap');
   const googleSetupHint = document.getElementById('googleSetupHint');
   const tabAuthLogin = document.getElementById('tabAuthLogin');
@@ -224,7 +218,7 @@
   const btnAuthSubmit = document.getElementById('btnAuthSubmit');
 
   let currentUser = null;
-  let pendingUnsavedRecording = null; // { blob, mode, stats, highlights, ext }
+  let authBootResolved = false;
   let authMode = 'login';
   let serverGoogleClientId = '';
   let gsiLoaded = false;
@@ -246,35 +240,26 @@
     if (tabAuthLogin) tabAuthLogin.classList.toggle('active', !isReg);
     if (tabAuthRegister) tabAuthRegister.classList.toggle('active', isReg);
     if (authNameField) authNameField.classList.toggle('hidden', !isReg);
-    if (authModalTitle) authModalTitle.textContent = isReg ? '✨ Đăng ký Tài khoản mới' : '🔐 Đăng nhập Tài khoản';
-    if (btnAuthSubmit) btnAuthSubmit.textContent = isReg ? '✨ Tạo tài khoản' : '🔐 Đăng nhập';
+    if (authModalTitle) authModalTitle.textContent = isReg ? 'Tạo tài khoản VĐV mới' : 'Đăng nhập vào Sân Đấu';
+    if (authPortalSub) {
+      authPortalSub.textContent = isReg
+        ? 'Đăng ký miễn phí bằng Google hoặc Email để sử dụng Badminton AI Tracking và lưu kho video riêng.'
+        : 'Đăng nhập bằng Google hoặc Email để sử dụng Badminton AI Tracking và xem video của bạn.';
+    }
+    if (btnAuthSubmit) {
+      btnAuthSubmit.textContent = isReg ? '✨ TẠO TÀI KHOẢN & VÀO SÂN' : '🏸 VÀO SÂN BADMINTON AI';
+    }
     if (authPasswordInput) authPasswordInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
     setAuthError('');
   }
 
-  function openAuthModal(mode = 'login') {
-    setAuthMode(mode);
-    if (authModal) authModal.classList.remove('hidden');
-    setTimeout(() => {
-      if (authMode === 'register' && authNameInput) authNameInput.focus();
-      else if (authEmailInput) authEmailInput.focus();
-    }, 50);
-  }
-
-  function closeAuthModal() {
-    if (authModal) authModal.classList.add('hidden');
-    setAuthError('');
-  }
-
   function renderAuthUI() {
+    if (authBootSplash) authBootSplash.classList.toggle('hidden', authBootResolved);
+    if (!authBootResolved) return;
+
     const loggedIn = Boolean(currentUser && currentUser.id);
-    if (railGuestBox) railGuestBox.classList.toggle('hidden', loggedIn);
-    if (railUserBox) railUserBox.classList.toggle('hidden', !loggedIn);
-    if (historyAuthGate) historyAuthGate.classList.toggle('hidden', loggedIn);
-    if (savedMatchesList) savedMatchesList.classList.toggle('hidden', !loggedIn);
-    if (pendingSaveBanner) {
-      pendingSaveBanner.classList.toggle('hidden', loggedIn || !pendingUnsavedRecording);
-    }
+    if (authLandingScreen) authLandingScreen.classList.toggle('hidden', loggedIn);
+    if (proAppShell) proAppShell.classList.toggle('hidden', !loggedIn);
 
     if (loggedIn) {
       if (railUserName) railUserName.textContent = currentUser.name || currentUser.email;
@@ -294,18 +279,12 @@
 
   async function onAuthSuccess(user) {
     currentUser = user || null;
-    closeAuthModal();
+    authBootResolved = true;
     if (authPasswordInput) authPasswordInput.value = '';
+    setAuthError('');
     renderAuthUI();
-
-    if (pendingUnsavedRecording && currentUser) {
-      const pending = pendingUnsavedRecording;
-      pendingUnsavedRecording = null;
-      const saved = await saveMatchAndVideoToHistory(pending.blob, pending.snapshot);
-      if (saved && replaySummaryStrip && pending.snapshot) {
-        replaySummaryStrip.textContent = `Max Smash: ${pending.snapshot.stats.maxSmashKmh} km/h • Cú đánh: ${pending.snapshot.rallyShots} • Bước chạy: Đội A ${pending.snapshot.stats.teamASteps}, Đội B ${pending.snapshot.stats.teamBSteps} • ✅ Đã lưu vào tài khoản ${currentUser.name}!`;
-      }
-    } else if (currentUser) {
+    if (currentUser) {
+      switchView('setup');
       await loadSavedMatches();
     }
   }
@@ -335,7 +314,6 @@
     const hasGoogle = Boolean(serverGoogleClientId);
     if (googleSetupHint) googleSetupHint.classList.toggle('hidden', hasGoogle);
     if (modalGoogleBtnWrap) modalGoogleBtnWrap.classList.toggle('hidden', !hasGoogle);
-    if (historyGoogleBtnWrap) historyGoogleBtnWrap.classList.toggle('hidden', !hasGoogle);
     if (!hasGoogle || gsiLoaded) return;
     gsiLoaded = true;
 
@@ -348,20 +326,10 @@
       if (modalGoogleBtnWrap) {
         modalGoogleBtnWrap.innerHTML = '';
         window.google.accounts.id.renderButton(modalGoogleBtnWrap, {
-          theme: 'outline',
-          size: 'large',
-          width: 340,
-          text: 'continue_with',
-          locale: 'vi'
-        });
-      }
-      if (historyGoogleBtnWrap) {
-        historyGoogleBtnWrap.innerHTML = '';
-        window.google.accounts.id.renderButton(historyGoogleBtnWrap, {
           theme: 'filled_blue',
           size: 'large',
-          width: 290,
-          text: 'signin_with',
+          width: 360,
+          text: 'continue_with',
           locale: 'vi'
         });
       }
@@ -379,17 +347,8 @@
     document.head.appendChild(script);
   }
 
-  if (btnOpenAuthModal) btnOpenAuthModal.addEventListener('click', () => openAuthModal('login'));
-  if (btnCloseAuthModal) btnCloseAuthModal.addEventListener('click', closeAuthModal);
-  if (authModal) {
-    authModal.addEventListener('click', (e) => {
-      if (e.target === authModal) closeAuthModal();
-    });
-  }
   if (tabAuthLogin) tabAuthLogin.addEventListener('click', () => setAuthMode('login'));
   if (tabAuthRegister) tabAuthRegister.addEventListener('click', () => setAuthMode('register'));
-  if (btnHistoryLogin) btnHistoryLogin.addEventListener('click', () => openAuthModal('login'));
-  if (btnHistoryRegister) btnHistoryRegister.addEventListener('click', () => openAuthModal('register'));
 
   if (authForm) {
     authForm.addEventListener('submit', async (e) => {
@@ -400,7 +359,7 @@
       const name = (authNameInput && authNameInput.value.trim()) || '';
       if (btnAuthSubmit) {
         btnAuthSubmit.disabled = true;
-        btnAuthSubmit.textContent = authMode === 'register' ? '⏳ Đang tạo...' : '⏳ Đang đăng nhập...';
+        btnAuthSubmit.textContent = authMode === 'register' ? '⏳ Đang tạo tài khoản...' : '⏳ Đang đăng nhập...';
       }
       try {
         const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
@@ -431,20 +390,21 @@
       try {
         await fetch('/api/auth/logout', { method: 'POST' });
       } catch {}
-      currentUser = null;
-      activeHistoryMatchId = null;
-      if (replayVideoEl && replayVideoEl.src && replayVideoEl.src.includes('/api/videos/')) {
+      stopCurrentSource();
+      if (replayVideoEl) {
         replayVideoEl.pause();
         replayVideoEl.removeAttribute('src');
         replayVideoEl.load();
-        enableReplayControls(false);
-        replayEmptyPlaceholder.classList.remove('hidden');
-        downloadRecLink.classList.add('hidden');
-        if (btnExportStats) btnExportStats.classList.add('hidden');
-        renderReplayHighlights([]);
-        replaySummaryStrip.textContent = 'Đăng nhập để xem lại video đã tải lên tài khoản của bạn.';
       }
+      currentUser = null;
+      activeHistoryMatchId = null;
+      enableReplayControls(false);
+      if (replayEmptyPlaceholder) replayEmptyPlaceholder.classList.remove('hidden');
+      if (downloadRecLink) downloadRecLink.classList.add('hidden');
+      if (btnExportStats) btnExportStats.classList.add('hidden');
+      renderReplayHighlights([]);
       if (savedMatchesList) savedMatchesList.innerHTML = '';
+      setAuthMode('login');
       renderAuthUI();
     });
   }
@@ -1555,24 +1515,8 @@
           const shouldSave = pendingAutoSaveOnStop || Boolean(match.matchWinner);
           pendingAutoSaveOnStop = false;
           let saved = false;
-          if (shouldSave) {
-            if (currentUser) {
-              pendingUnsavedRecording = null;
-              saved = await saveMatchAndVideoToHistory(blob);
-            } else {
-              const snap = match.getSnapshot();
-              const stats = cv.getSummaryStats();
-              pendingUnsavedRecording = {
-                blob,
-                snapshot: {
-                  mode: snap.mode,
-                  stats,
-                  rallyShots: cv.rallyShots,
-                  highlights: [...recordedHighlights],
-                  ext: lastRecordedExt
-                }
-              };
-            }
+          if (shouldSave && currentUser) {
+            saved = await saveMatchAndVideoToHistory(blob);
           }
           openReplayInHistory(blob, saved);
         } else if (pendingAutoSaveOnStop) {
@@ -3604,6 +3548,7 @@
     if (meData && meData.user) {
       currentUser = meData.user;
     }
+    authBootResolved = true;
     renderAuthUI();
     if (currentUser) loadSavedMatches();
   });

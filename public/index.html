@@ -14,10 +14,158 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=47" />
+  <link rel="stylesheet" href="/css/styles.css?v=48" />
 </head>
 <body>
-  <div class="pro-shell">
+  <!-- Brief boot splash while /api/auth/me resolves (prevents login flash for signed-in users) -->
+  <div id="authBootSplash" class="auth-boot-splash" aria-hidden="true">
+    <div class="splash-emblem">
+      <svg viewBox="0 0 36 36" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(42 18 18)">
+          <path d="M12.5 19.5L8.2 7.2L12.6 8.4L16.2 6L18 8.6L19.8 6L23.4 8.4L27.8 7.2L23.5 19.5Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M15.2 19.5L13.2 8.2M18 19.5V8.6M20.8 19.5L22.8 8.2" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M11 14.5H25" stroke="rgba(255,255,255,0.85)" stroke-width="1.3" stroke-linecap="round"/>
+          <rect x="12.2" y="19.5" width="11.6" height="3.1" rx="1.2" fill="#f59e0b"/>
+          <path d="M12.8 22.8H23.2C23.2 26.8 20.9 29.6 18 29.6C15.1 29.6 12.8 26.8 12.8 22.8Z" fill="#ffffff"/>
+        </g>
+      </svg>
+    </div>
+    <span class="splash-label">BADMINTON VISION PRO</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- DEDICATED FULL-SCREEN SPORTS AUTH PORTAL                  -->
+  <!-- ========================================================= -->
+  <section id="authLandingScreen" class="auth-landing hidden" aria-label="Đăng nhập hoặc Đăng ký">
+    <div class="auth-stadium-bg" aria-hidden="true"></div>
+    <div class="auth-landing-inner">
+      <!-- Left: Athletic Stadium Showcase -->
+      <div class="auth-hero-col">
+        <div class="hero-brand-row">
+          <div class="brand-crest hero-crest" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g transform="rotate(42 18 18)">
+                <path d="M12.5 19.5L8.2 7.2L12.6 8.4L16.2 6L18 8.6L19.8 6L23.4 8.4L27.8 7.2L23.5 19.5Z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M15.2 19.5L13.2 8.2M18 19.5V8.6M20.8 19.5L22.8 8.2" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M11 14.5H25" stroke="rgba(255,255,255,0.85)" stroke-width="1.3" stroke-linecap="round"/>
+                <rect x="12.2" y="19.5" width="11.6" height="3.1" rx="1.2" fill="#f59e0b"/>
+                <path d="M12.8 22.8H23.2C23.2 26.8 20.9 29.6 18 29.6C15.1 29.6 12.8 26.8 12.8 22.8Z" fill="#ffffff"/>
+              </g>
+            </svg>
+          </div>
+          <div class="hero-brand-text">
+            <span class="hero-brand-kicker">BADMINTON VISION <span class="pro-chip">PRO</span></span>
+            <small>AI COURT TELEMETRY &amp; TRACKING LAB</small>
+          </div>
+        </div>
+
+        <h2 class="hero-headline">
+          PHÂN TÍCH MỌI CÚ ĐẬP CẦU <span class="hero-accent">CHUẨN ĐẤU TRƯỜNG.</span>
+        </h2>
+        <p class="hero-lead">
+          Đo tốc độ cầu bay &amp; smash theo thời gian thực, nhận diện 4 góc sân BWF, đếm bước di chuyển VĐV 60fps và lưu kho video riêng tư cho từng tài khoản.
+        </p>
+
+        <!-- Stylized Vector Broadcast Court Telemetry Preview -->
+        <div class="hero-court-card" aria-hidden="true">
+          <div class="court-card-top">
+            <span class="court-live-dot"><span></span> LIVE TELEMETRY PREVIEW</span>
+            <span class="court-smash-badge">⚡ 286 km/h SMASH LOCK</span>
+          </div>
+          <svg viewBox="0 0 460 210" class="hero-court-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Perspective court floor -->
+            <polygon points="75,34 385,34 440,188 20,188" fill="#0d4a3a" fill-opacity="0.58" stroke="#34d399" stroke-width="2"/>
+            <!-- Singles sidelines -->
+            <line x1="98" y1="34" x2="54" y2="188" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1.2"/>
+            <line x1="362" y1="34" x2="406" y2="188" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1.2"/>
+            <!-- Center & service lines -->
+            <line x1="230" y1="34" x2="230" y2="188" stroke="#6ee7b7" stroke-opacity="0.5" stroke-width="1.2"/>
+            <line x1="60" y1="74" x2="400" y2="74" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1.2"/>
+            <line x1="40" y1="126" x2="420" y2="126" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1.2"/>
+            <!-- Net line -->
+            <line x1="48" y1="100" x2="412" y2="100" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="5 3"/>
+            <text x="230" y="94" fill="#fde68a" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">NET 6.70m</text>
+            <!-- Athlete tactical rings -->
+            <ellipse cx="145" cy="156" rx="22" ry="7" fill="rgba(16,185,129,0.22)" stroke="#34d399" stroke-width="2"/>
+            <circle cx="145" cy="140" r="5" fill="#34d399"/>
+            <text x="145" y="176" fill="#a7f3d0" font-size="9.5" font-weight="700" text-anchor="middle" font-family="monospace">A1 · 24 bước</text>
+
+            <ellipse cx="322" cy="148" rx="22" ry="7" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="322" cy="132" r="5" fill="#38bdf8"/>
+            <text x="322" y="168" fill="#bae6fd" font-size="9.5" font-weight="700" text-anchor="middle" font-family="monospace">A2 · 19 bước</text>
+
+            <ellipse cx="168" cy="56" rx="14" ry="4.5" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" stroke-width="1.6"/>
+            <ellipse cx="294" cy="58" rx="14" ry="4.5" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="1.6"/>
+
+            <!-- Glowing Smash Arc -->
+            <path d="M168 52 Q 250 10 318 134" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" class="hero-smash-arc"/>
+            <circle cx="318" cy="134" r="6" fill="#fde047" stroke="#f43f5e" stroke-width="2" class="hero-shuttle-dot"/>
+          </svg>
+        </div>
+
+        <div class="hero-metrics-strip">
+          <div class="hm-pill">
+            <strong>60 FPS</strong>
+            <span>Pose &amp; Court Lock</span>
+          </div>
+          <div class="hm-pill">
+            <strong>MHT 12x</strong>
+            <span>Bắt cầu đa giả thuyết</span>
+          </div>
+          <div class="hm-pill">
+            <strong>Private Cloud</strong>
+            <span>Kho video theo tài khoản</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Crisp Polar Sign-In / Sign-Up Card -->
+      <div class="auth-form-col">
+        <div class="auth-portal-card">
+          <div class="portal-card-head">
+            <span class="portal-step-badge">BADMINTON AI ACCESS</span>
+            <h1 id="authModalTitle">Đăng nhập vào Sân Đấu</h1>
+            <p id="authPortalSub">Đăng nhập hoặc tạo tài khoản mới để sử dụng Badminton AI Tracking và xem kho video của riêng bạn.</p>
+          </div>
+
+          <div id="modalGoogleBtnWrap" class="google-btn-wrap hidden"></div>
+          <div id="googleSetupHint" class="google-setup-hint hidden">
+            💡 Để bật nút Google chính chủ, hãy cấu hình <code>GOOGLE_CLIENT_ID</code> trên server. Bạn vẫn có thể đăng ký bằng Email bên dưới ngay lập tức!
+          </div>
+
+          <div class="auth-divider"><span>hoặc dùng Email &amp; Mật khẩu</span></div>
+
+          <div class="auth-tabs" role="tablist">
+            <button id="tabAuthLogin" type="button" class="auth-tab-btn active">Đăng nhập</button>
+            <button id="tabAuthRegister" type="button" class="auth-tab-btn">Đăng ký mới</button>
+          </div>
+
+          <form id="authForm" class="auth-form" autocomplete="on">
+            <div id="authNameField" class="auth-field hidden">
+              <label for="authNameInput">Tên hiển thị / Tên VĐV</label>
+              <input id="authNameInput" type="text" maxlength="40" placeholder="Ví dụ: Tuấn Hưng" autocomplete="name" />
+            </div>
+            <div class="auth-field">
+              <label for="authEmailInput">Email</label>
+              <input id="authEmailInput" type="email" required placeholder="vdv@example.com" autocomplete="email" />
+            </div>
+            <div class="auth-field">
+              <label for="authPasswordInput">Mật khẩu <small>(tối thiểu 6 ký tự)</small></label>
+              <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+            </div>
+            <div id="authErrorBox" class="auth-error hidden"></div>
+            <button id="btnAuthSubmit" type="submit" class="btn auth-cta-btn">🏸 VÀO SÂN BADMINTON AI</button>
+          </form>
+
+          <div class="portal-security-note">
+            🔒 Video bạn quay &amp; tải lên chỉ hiển thị duy nhất trong tài khoản của bạn.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="proAppShell" class="pro-shell hidden">
     <!-- ========================================================= -->
     <!-- LEFT ARCHITECTURAL CARBON COMMAND RAIL                    -->
     <!-- ========================================================= -->
@@ -85,11 +233,7 @@
       </div>
 
       <div class="rail-account" id="railAccountCard">
-        <div id="railGuestBox" class="rail-guest-box">
-          <div class="rail-account-label">👤 Khách (chưa đăng nhập)</div>
-          <button id="btnOpenAuthModal" class="btn btn-rail-auth">🔐 Đăng nhập / Đăng ký</button>
-        </div>
-        <div id="railUserBox" class="rail-user-box hidden">
+        <div id="railUserBox" class="rail-user-box">
           <div class="rail-user-row">
             <img id="railUserAvatar" class="rail-avatar hidden" alt="Avatar" />
             <span id="railUserInitials" class="rail-avatar-fallback">U</span>
@@ -98,7 +242,7 @@
               <small id="railUserEmail">user@email.com</small>
             </div>
           </div>
-          <button id="btnLogout" class="btn btn-xs btn-rail-outline">Đăng xuất</button>
+          <button id="btnLogout" class="btn btn-xs btn-rail-outline">🚪 Đăng xuất</button>
         </div>
       </div>
 
@@ -406,20 +550,7 @@
             <div id="cloudNoticeBar" class="cloud-notice hidden">
               ☁️ <strong>Bản Cloud Free:</strong> Video chỉ lưu tạm trên server — hãy bấm <strong>⬇ Tải Video</strong> sau trận để lưu giữ vĩnh viễn trên máy bạn.
             </div>
-            <div id="historyAuthGate" class="history-auth-gate">
-              <div id="pendingSaveBanner" class="pending-save-banner hidden">
-                🎬 Bạn vừa quay xong 1 trận đấu! Đăng nhập ngay để <strong>tự động lưu video vào tài khoản</strong> của bạn.
-              </div>
-              <div class="auth-gate-icon">🔐</div>
-              <h4>Đăng nhập để xem kho video bạn đã tải lên</h4>
-              <p>Mỗi tài khoản giữ riêng toàn bộ video &amp; thông số Smash cá nhân. Bạn vẫn có thể quay thử tự do không cần đăng nhập.</p>
-              <div id="historyGoogleBtnWrap" class="google-btn-wrap hidden"></div>
-              <div class="auth-gate-actions">
-                <button id="btnHistoryLogin" class="btn btn-primary">🔐 Đăng nhập bằng Email / Google</button>
-                <button id="btnHistoryRegister" class="btn btn-outline">✨ Tạo tài khoản mới</button>
-              </div>
-            </div>
-            <div id="savedMatchesList" class="saved-matches-gallery hidden">
+            <div id="savedMatchesList" class="saved-matches-gallery">
               <div class="empty-note">Chưa có trận đấu nào được lưu.</div>
             </div>
           </section>
@@ -529,54 +660,14 @@
     </div>
   </div>
 
-  <!-- Account Login / Register + Google Sign-In Modal -->
-  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card auth-modal-card">
-      <div class="modal-head">
-        <h3 id="authModalTitle">🔐 Đăng nhập Tài khoản</h3>
-        <button id="btnCloseAuthModal" class="btn btn-xs btn-outline">✕</button>
-      </div>
-      <div class="modal-body">
-        <div id="modalGoogleBtnWrap" class="google-btn-wrap hidden"></div>
-        <div id="googleSetupHint" class="google-setup-hint">
-          💡 Nút <strong>Đăng nhập bằng Google</strong> sẽ tự hiện khi admin thêm <code>GOOGLE_CLIENT_ID</code> trên server (xem <code>DEPLOY_CLOUD.md</code>). Bạn có thể đăng ký bằng Email bên dưới ngay bây giờ!
-        </div>
-
-        <div class="auth-divider"><span>hoặc dùng Email &amp; Mật khẩu</span></div>
-
-        <div class="auth-tabs" role="tablist">
-          <button id="tabAuthLogin" type="button" class="auth-tab-btn active">Đăng nhập</button>
-          <button id="tabAuthRegister" type="button" class="auth-tab-btn">Đăng ký mới</button>
-        </div>
-
-        <form id="authForm" class="auth-form" autocomplete="on">
-          <div id="authNameField" class="auth-field hidden">
-            <label for="authNameInput">Tên hiển thị / Tên VĐV</label>
-            <input id="authNameInput" type="text" maxlength="40" placeholder="Ví dụ: Tuấn Hưng" autocomplete="name" />
-          </div>
-          <div class="auth-field">
-            <label for="authEmailInput">Email</label>
-            <input id="authEmailInput" type="email" required placeholder="ban@example.com" autocomplete="email" />
-          </div>
-          <div class="auth-field">
-            <label for="authPasswordInput">Mật khẩu <small>(tối thiểu 6 ký tự)</small></label>
-            <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
-          </div>
-          <div id="authErrorBox" class="auth-error hidden"></div>
-          <button id="btnAuthSubmit" type="submit" class="btn btn-primary auth-submit-btn">🔐 Đăng nhập</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <script src="/js/homography.js?v=47"></script>
-  <script src="/js/court-detector.js?v=47"></script>
-  <script src="/js/scoring.js?v=47"></script>
-  <script src="/js/cv-engine.js?v=47"></script>
-  <script src="/js/ai-pose.js?v=47"></script>
-  <script src="/js/shuttle-ai.js?v=47"></script>
-  <script src="/js/audio.js?v=47"></script>
-  <script src="/js/webm-fix.js?v=47"></script>
-  <script src="/js/app.js?v=47"></script>
+  <script src="/js/homography.js?v=48"></script>
+  <script src="/js/court-detector.js?v=48"></script>
+  <script src="/js/scoring.js?v=48"></script>
+  <script src="/js/cv-engine.js?v=48"></script>
+  <script src="/js/ai-pose.js?v=48"></script>
+  <script src="/js/shuttle-ai.js?v=48"></script>
+  <script src="/js/audio.js?v=48"></script>
+  <script src="/js/webm-fix.js?v=48"></script>
+  <script src="/js/app.js?v=48"></script>
 </body>
 </html>
