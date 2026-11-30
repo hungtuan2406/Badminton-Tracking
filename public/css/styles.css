@@ -2070,7 +2070,7 @@ body {
   position: relative;
   min-height: 100vh;
   width: 100%;
-  background: #060b14;
+  background: radial-gradient(circle at 50% 0%, #0d1f38 0%, #050a14 55%, #03060c 100%);
   color: #f8fafc;
   display: flex;
   flex-direction: column;
@@ -2093,11 +2093,11 @@ body {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 65% 55% at 15% 18%, rgba(16, 185, 129, 0.24) 0%, transparent 64%),
-    radial-gradient(ellipse 56% 52% at 88% 82%, rgba(37, 99, 235, 0.25) 0%, transparent 64%),
-    radial-gradient(ellipse 46% 32% at 48% 6%, rgba(56, 189, 248, 0.14) 0%, transparent 62%),
-    repeating-linear-gradient(90deg, rgba(52, 211, 153, 0.035) 0 1px, transparent 1px 56px),
-    repeating-linear-gradient(0deg, rgba(52, 211, 153, 0.035) 0 1px, transparent 1px 56px);
+    radial-gradient(ellipse 70% 55% at 12% 10%, rgba(16, 185, 129, 0.28) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 55% at 88% 85%, rgba(56, 189, 248, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 35% at 50% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 58%),
+    repeating-linear-gradient(90deg, rgba(52, 211, 153, 0.04) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, rgba(56, 189, 248, 0.035) 0 1px, transparent 1px 64px);
 }
 
 .auth-scanbeam {
@@ -2158,11 +2158,90 @@ body {
 
 .auth-portal-card.pro-glass-card {
   animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  background: rgba(10, 18, 34, 0.80) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(52, 211, 153, 0.24) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 28px 70px rgba(2, 6, 23, 0.85), 0 0 40px rgba(16, 185, 129, 0.08) !important;
+  backdrop-filter: blur(20px) !important;
+  padding: 16px 20px !important;
+  gap: 8px !important;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.auth-portal-card.pro-glass-card .auth-portal-sub {
+  font-size: 0.78rem !important;
+  line-height: 1.35 !important;
+  margin-bottom: 2px !important;
+}
+
+.auth-portal-card.pro-glass-card .auth-form {
+  gap: 8px !important;
+}
+
+.auth-portal-card.pro-glass-card .auth-field {
+  gap: 3px !important;
+}
+
+.auth-portal-card.pro-glass-card .auth-field input {
+  padding: 8px 12px !important;
+}
+
+.auth-portal-card.pro-glass-card .portal-capabilities {
+  margin-top: 2px !important;
+  padding-top: 8px !important;
+  gap: 4px 10px !important;
 }
 
 .auth-portal-card.pro-glass-card:hover {
-  border-color: rgba(52, 211, 153, 0.38);
+  border-color: rgba(52, 211, 153, 0.5) !important;
+  box-shadow: 0 32px 80px rgba(2, 6, 23, 0.9), 0 0 50px rgba(16, 185, 129, 0.14) !important;
+}
+
+.auth-portal-card.pro-glass-card .card-corner {
+  border-color: #10b981 !important;
+}
+
+.auth-portal-card.pro-glass-card .auth-portal-title,
+.auth-portal-card.pro-glass-card h2,
+.auth-portal-card.pro-glass-card label {
+  color: #ffffff !important;
+}
+
+.auth-portal-card.pro-glass-card .auth-portal-sub,
+.auth-portal-card.pro-glass-card .auth-divider,
+.auth-portal-card.pro-glass-card .portal-capabilities {
+  color: #cbd5e1 !important;
+}
+
+.auth-portal-card.pro-glass-card .auth-tabs {
+  background: rgba(2, 6, 23, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.auth-portal-card.pro-glass-card .auth-tab {
+  color: #94a3b8 !important;
+}
+
+.auth-portal-card.pro-glass-card .auth-tab.active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.18)) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18) !important;
+}
+
+.auth-portal-card.pro-glass-card input {
+  background: rgba(2, 6, 23, 0.65) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.auth-portal-card.pro-glass-card input:focus {
+  background: rgba(2, 6, 23, 0.85) !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
 }
 
 .ticker-pill,
@@ -2186,11 +2265,12 @@ body {
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(10px);
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: rgba(10, 18, 34, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+  backdrop-filter: blur(14px);
 }
 
 .landing-ticker-pills {
@@ -2204,19 +2284,19 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-family: var(--font-mono);
   font-size: 0.67rem;
   font-weight: 700;
-  color: #cbd5e1;
+  color: #e2e8f0;
 }
 
 .ticker-pill.live {
-  background: rgba(16, 185, 129, 0.14);
-  border-color: rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.48);
   color: #6ee7b7;
 }
 
@@ -2295,7 +2375,7 @@ body {
 .hero-headline {
   font-family: var(--font-head);
   font-size: clamp(1.55rem, 2.55vw, 2.25rem);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.14;
   letter-spacing: -0.5px;
   color: #ffffff;
