@@ -1,0 +1,18 @@
+{
+  "name": "Badminton Vision AI — Trọng Tài & Phân Tích Cầu Lông",
+  "short_name": "Badminton AI",
+  "description": "Đo bước chạy, tốc độ cầu bay, tốc độ smash và tự động tính điểm Đơn / Đôi bằng camera điện thoại.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Badminton Pro" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>Badminton Vision PRO — Broadcast Telemetry Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="pro-shell">
+    <!-- ========================================================= -->
+    <!-- LEFT ARCHITECTURAL CARBON COMMAND RAIL                    -->
+    <!-- ========================================================= -->
+    <aside class="pro-rail" aria-label="Điều hướng chính">
+      <div class="rail-brand">
+        <div class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(42 18 18)">
+              <path d="M12.5 19.5L8.2 7.2L12.6 8.4L16.2 6L18 8.6L19.8 6L23.4 8.4L27.8 7.2L23.5 19.5Z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M15.2 19.5L13.2 8.2M18 19.5V8.6M20.8 19.5L22.8 8.2" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M11 14.5H25" stroke="rgba(255,255,255,0.85)" stroke-width="1.3" stroke-linecap="round"/>
+              <rect x="12.2" y="19.5" width="11.6" height="3.1" rx="1.2" fill="#f59e0b"/>
+              <path d="M12.8 22.8H23.2C23.2 26.8 20.9 29.6 18 29.6C15.1 29.6 12.8 26.8 12.8 22.8Z" fill="#ffffff"/>
+            </g>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-title-line">
+            <h1>Badminton Vision</h1>
+            <span class="pro-chip">PRO</span>
+          </div>
+          <p class="brand-sub">Court Telemetry &amp; Tracking</p>
+        </div>
+      </div>
+
+      <div class="rail-section-title">WORKFLOW</div>
+      <nav class="rail-nav" aria-label="Chuyển màn hình">
+        <button id="navSetup" class="rail-tab active" data-view="setup">
+          <span class="tab-index">01</span>
+          <span class="tab-labels">
+            <strong>Chuẩn bị &amp; Quét</strong>
+            <small>Camera, Góc sân, VĐV</small>
+          </span>
+        </button>
+        <button id="navArena" class="rail-tab" data-view="arena">
+          <span class="tab-index">02</span>
+          <span class="tab-labels">
+            <strong>Sân Đấu (Quay)</strong>
+            <small>Theo dõi trực tiếp 60fps</small>
+          </span>
+        </button>
+        <button id="navHistory" class="rail-tab" data-view="history">
+          <span class="tab-index">03</span>
+          <span class="tab-labels">
+            <strong>Xem Lại &amp; Lịch Sử</strong>
+            <small>Phân tích &amp; Xuất Video</small>
+          </span>
+        </button>
+      </nav>
+
+      <div class="rail-section-title">ENGINE TELEMETRY</div>
+      <div class="rail-diagnostics">
+        <div class="diag-row">
+          <span class="diag-key">Nhận diện VĐV</span>
+          <span id="aiBadge" class="ai-badge">MoveNet...</span>
+        </div>
+        <div class="diag-row">
+          <span class="diag-key">Focus Quả Cầu</span>
+          <span id="shuttleAiBadge" class="ai-badge" style="cursor:pointer" title="Bấm để bật/tắt TrackNetV3 AI (FP16 WebGPU)">🎯 CV MHT HD</span>
+        </div>
+        <div class="diag-sound-grid">
+          <button id="btnToggleSfx" class="btn btn-rail active" title="Âm thanh trọng tài">🔊 Trọng tài</button>
+          <button id="btnToggleVoice" class="btn btn-rail" title="Giọng đọc tiếng Việt">🗣️ Đọc số</button>
+        </div>
+      </div>
+
+      <div class="rail-bottom">
+        <button id="btnOpenTuning" class="btn btn-rail-outline" title="Cài đặt ánh sáng &amp; cảm biến">⚙️ Tinh chỉnh cảm biến</button>
+        <button id="btnMobileConnect" class="btn btn-rail-primary" title="Mở trên điện thoại qua HTTPS">📱 Kết nối Điện thoại</button>
+      </div>
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- MAIN ARCHITECTURAL POLAR WORKSPACE                        -->
+    <!-- ========================================================= -->
+    <div class="pro-workspace">
+      <div id="httpsWarnBanner" class="https-warn-banner hidden">
+        <span>⚠️ Trình duyệt điện thoại cần <strong>HTTPS</strong> để mở Camera trực tiếp.</span>
+        <button id="btnSwitchHttps" class="btn btn-sm btn-accent">🔒 Chuyển sang HTTPS ngay</button>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: SETUP MONITOR + UNIFIED RIGHT INSPECTOR PANEL     -->
+      <!-- ========================================================= -->
+      <main id="viewSetup" class="view-section active">
+        <!-- Crisp Top Command Toolbar -->
+        <header class="workspace-toolbar">
+          <div class="toolbar-group">
+            <button id="btnCamera" class="btn btn-primary">📷 Bật Camera Thật</button>
+            <select id="selCameraDevice" class="mini-select hidden" title="Chọn Camera"></select>
+            <button id="btnFlipCam" class="btn btn-secondary hidden">🔄 Đổi Cam</button>
+            <button id="btnMirrorCam" class="btn btn-secondary hidden" title="Lật ngược trái/phải camera">🪞 Lật gương</button>
+            <label class="btn btn-dark file-btn">
+              🎞️ Chọn Video Quay Sẵn
+              <input id="fileVideoInput" type="file" accept="video/*" hidden />
+            </label>
+          </div>
+          <div class="toolbar-group">
+            <button id="btnCalibrate" class="btn btn-sm btn-outline">📐 Chỉnh 4 góc sân</button>
+            <button id="btnUseSavedCorners" class="btn btn-sm btn-outline hidden" title="Áp dụng lại 4 góc sân đã lưu từ lần trước">📌 Dùng 4 góc cũ</button>
+            <button id="btnResetBg" class="btn btn-sm btn-outline" title="Làm mới nền khi ánh sáng thay đổi">🔄 Làm mới nền</button>
+          </div>
+        </header>
+
+        <div id="courtAlertBanner" class="court-alert-banner hidden">
+          <span>⚠️ <strong id="courtAlertText">Không thấy sân cầu lông! Hãy đặt camera đúng hướng sân cầu lông.</strong></span>
+        </div>
+
+        <div class="setup-console-grid">
+          <!-- Left: Wide 16:9 Broadcast Monitor + Telemetry Footer -->
+          <section class="pro-panel monitor-panel">
+            <div class="panel-header-strip">
+              <span class="panel-tag">LIVE VIEWPORT • 16:9</span>
+              <div class="readiness-pills">
+                <span id="gatePlayersBadge" class="gate-pill warn">☑️ Bước 1 • VĐV: 0/4</span>
+                <span id="gateCourtBadge" class="gate-pill warn">🔒 Bước 2 • Sân: Chờ xong Bước 1</span>
+              </div>
+            </div>
+
+            <div id="setupStageSlot" class="stage-slot">
+              <div id="videoStage" class="video-stage">
+                <video id="videoEl" autoplay playsinline muted class="cam-source-hidden"></video>
+                <canvas id="displayCanvas" width="960" height="540"></canvas>
+
+                <div id="calibBanner" class="calib-banner hidden">
+                  <div>
+                    <span id="calibGuideText">🎯 Kéo <strong>4 góc ngoài sân đôi (6.10m × 13.40m)</strong>: Trên-Trái → Trên-Phải → Dưới-Phải → Dưới-Trái.</span>
+                    <span id="calibQualityText" style="display:block;font-size:0.78rem;color:#059669;margin-top:2px;">✅ Chuẩn tỷ lệ sân BWF (6.10m × 13.40m)</span>
+                  </div>
+                  <div class="calib-btns">
+                    <button id="btnAutoDetectCorners" class="btn btn-sm btn-secondary">🔍 Quét lại</button>
+                    <button id="btnResetCorners" class="btn btn-sm btn-outline">Mặc định</button>
+                    <button id="btnDoneCalib" class="btn btn-sm btn-accent">Xong</button>
+                  </div>
+                </div>
+
+                <div id="recBadge" class="rec-badge hidden">
+                  <span class="rec-dot"></span>
+                  <span>REC <strong id="recTimer">00:00</strong></span>
+                </div>
+
+                <div id="callBanner" class="call-banner hidden">
+                  <div id="callBadge" class="call-badge">TRONG SÂN</div>
+                  <div id="callDetail" class="call-detail">Đội A ghi điểm</div>
+                </div>
+
+                <div id="smashBanner" class="smash-banner hidden">
+                  ⚡ SMASH <span id="smashBannerSpeed">0</span> km/h!
+                </div>
+
+                <div id="broadcastPlayerBars" class="in-video-footsteps hidden"></div>
+              </div>
+            </div>
+
+            <div class="monitor-status-bar">
+              <span id="statusDot" class="dot idle"></span>
+              <span id="statusText">Bước 1: Bật Camera Thật để quét đủ bộ phận từng VĐV (hoặc chọn Video quay sẵn)</span>
+            </div>
+          </section>
+
+          <!-- Right: Unified Technical Inspector Panel -->
+          <aside class="pro-panel unified-inspector">
+            <!-- Section 1: Match Mode & Athlete Roster -->
+            <div id="stepPlayersCard" class="inspector-section">
+              <div class="inspector-head">
+                <h3><span class="sec-num">01</span> ĐỘI HÌNH &amp; QUÉT VĐV</h3>
+                <button id="btnUnlockAll" class="btn btn-xs btn-outline">↺ Quét lại</button>
+              </div>
+
+              <div class="segmented full-width" role="group" style="margin-bottom:10px">
+                <button id="btnModeSingles" class="seg-btn" data-mode="singles">Đánh Đơn (2)</button>
+                <button id="btnModeDoubles" class="seg-btn active" data-mode="doubles">Đánh Đôi (4)</button>
+              </div>
+
+              <div id="rosterCards" class="roster-grid"></div>
+
+              <div id="scanWorkflowCard" class="scan-workflow-box">
+                <div class="scan-head">
+                  <strong id="checkinTitle">📸 Bước 1: Quét VĐV 1/4 (A1)</strong>
+                  <span id="checkinHint" class="scan-sub">Bật Camera để tự động quét — Phải thấy đủ đầu, vai, tay, hông, gối và bàn chân!</span>
+                </div>
+
+                <div id="scanWaitingControls" class="scan-controls">
+                  <div class="scan-progress-wrap"><div id="scanProgressFill" class="scan-progress-fill"></div></div>
+                  <div class="scan-btn-row">
+                    <button id="btnStartScanMode" class="btn btn-sm btn-primary">🎯 Bắt đầu quét</button>
+                    <button id="btnCaptureNow" class="btn btn-sm btn-outline">📸 Chụp nhanh</button>
+                  </div>
+                </div>
+
+                <div id="confirmBox" class="confirm-box hidden">
+                  <div class="confirm-preview-row">
+                    <img id="confirmThumbImg" class="confirm-thumb" alt="Ảnh VĐV vừa quét" />
+                    <div class="confirm-meta">
+                      <label class="confirm-name-label">Tên VĐV:</label>
+                      <input id="confirmNameInput" class="confirm-name-input" type="text" maxlength="14" />
+                      <div class="confirm-swatch-row">
+                        <span>Màu áo nhận diện:</span>
+                        <span id="confirmColorSwatch" class="color-swatch"></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="confirm-actions">
+                    <button id="btnConfirmPlayer" class="btn btn-accent">☑️ Xác Nhận</button>
+                    <button id="btnRescanPlayer" class="btn btn-outline">🔄 Quét lại</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Court Geometry Lock -->
+            <div id="stepCourtCard" class="inspector-section">
+              <div class="inspector-head">
+                <h3><span class="sec-num">02</span> ĐỊNH VỊ SÂN BWF</h3>
+                <span id="b2CourtPill" class="badge">🔒 Chờ Bước 1</span>
+              </div>
+              <p id="b2CourtHint" class="scan-sub">Hoàn thành Bước 1 (quét đủ người chơi) trước, sau đó hướng camera về vạch sân cầu lông.</p>
+            </div>
+
+            <!-- Section 3: Match Launch Bar -->
+            <div class="inspector-section inspector-cta">
+              <button id="btnEnterArena" class="btn btn-launch-pro" disabled>
+                ▶ VÀO PHÂN TÍCH TRỰC TIẾP
+              </button>
+              <p id="startGateReason" class="gate-reason">
+                Cần hoàn thành: Bước 1 (Quét đủ VĐV) → Bước 2 (Quét được sân cầu lông).
+              </p>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: PRO BROADCAST ARENA (LED METRIC RACK + STAGE)     -->
+      <!-- ========================================================= -->
+      <main id="viewArena" class="view-section hidden">
+        <div class="arena-pro-wrap">
+          <header class="workspace-toolbar arena-toolbar">
+            <div class="toolbar-group">
+              <span id="arenaModePill" class="badge badge-pro-gold">Đánh Đôi</span>
+              <div id="camZoomWrap" class="cam-zoom-wrap hidden" title="Thu phóng ống kính camera">
+                <span>🔍 <strong id="valCamZoom">1.0x</strong></span>
+                <input id="rngCamZoom" type="range" min="1" max="3" step="0.1" value="1" />
+              </div>
+            </div>
+
+            <div class="toolbar-group">
+              <button id="btnFocusShuttle" class="btn btn-sm btn-outline" title="Bật rồi chạm đúng vào quả cầu trên màn hình để khóa focus cầu">🎯 Focus Cầu</button>
+              <button id="btnRefocusPlayers" class="btn btn-sm btn-outline" title="Nhận diện lại VĐV nằm bên trong 4 góc sân">🔄 Bắt lại VĐV</button>
+              <button id="btnArenaCalib" class="btn btn-sm btn-outline" title="Chỉnh lại 4 góc sân chuẩn 6.10m × 13.40m">📐 Chỉnh 4 góc sân</button>
+              <button id="btnToggleArenaSide" class="btn btn-sm btn-secondary">🗺️ Sân 2D &amp; Smash</button>
+              <button id="btnStopArena" class="btn btn-sm btn-danger">⏹ Kết Thúc &amp; Lưu</button>
+            </div>
+          </header>
+
+          <div class="arena-main-deck">
+            <div id="arenaStageSlot" class="arena-stage-slot"></div>
+
+            <!-- Hawk-Eye Dark Telemetry Rack -->
+            <div class="telemetry-rack">
+              <div class="rack-header">LIVE TELEMETRY</div>
+              <div class="rack-cell rack-rally">
+                <label>RALLY TIME</label>
+                <strong id="valRallyTime" class="mono">00:00.00</strong>
+              </div>
+              <div class="rack-cell rack-shots">
+                <label>RALLY SHOTS</label>
+                <strong id="valRallyShots" class="mono">0</strong>
+              </div>
+              <div class="rack-cell rack-speed">
+                <label>SHUTTLE SPEED</label>
+                <strong class="mono"><span id="valShotSpeed">0</span> <small>km/h</small></strong>
+              </div>
+              <div class="rack-cell rack-smash">
+                <label>⚡ PEAK SMASH</label>
+                <strong class="mono"><span id="valMaxSmash">0</span> <small>km/h</small></strong>
+              </div>
+            </div>
+
+            <!-- Collapsible 2D Analysis Drawer -->
+            <aside id="arenaSideDrawer" class="arena-side-drawer hidden">
+              <div class="pro-panel drawer-card">
+                <div class="inspector-head">
+                  <h3>🗺️ SÂN 2D &amp; ĐIỂM RƠI</h3>
+                  <button id="btnCloseArenaSide" class="btn btn-xs btn-outline">✕</button>
+                </div>
+                <div class="minicourt-wrap">
+                  <canvas id="miniCourtCanvas" width="230" height="390"></canvas>
+                </div>
+              </div>
+              <div class="pro-panel drawer-card">
+                <div class="inspector-head">
+                  <h3>⚡ SMASH LOG</h3>
+                  <span id="arenaSmashCount" class="badge">0 pha</span>
+                </div>
+                <div id="arenaSmashLog" class="rally-log">
+                  <div class="empty-note">Chưa có cú đập mạnh nào.</div>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <div id="arenaPlayersBar" class="arena-players-bar"></div>
+        </div>
+      </main>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: PRO POST-MATCH ANALYTICS & ARCHIVE VAULT          -->
+      <!-- ========================================================= -->
+      <main id="viewHistory" class="view-section hidden">
+        <div class="history-pro-stack">
+          <section class="pro-panel replay-lab-panel">
+            <div class="panel-header-strip">
+              <h3>🎬 TRÌNH PHÂN TÍCH VIDEO SAU TRẬN</h3>
+              <div class="replay-header-actions">
+                <button id="btnExportStats" class="btn btn-sm btn-outline hidden">📊 Tải Chỉ Số</button>
+                <a id="downloadRecLink" class="btn btn-sm btn-accent hidden" download="badminton-live-match.webm">⬇ Tải Video Có Thông Số</a>
+                <button id="btnNewMatchFromHistory" class="btn btn-sm btn-primary">＋ Trận Mới</button>
+              </div>
+            </div>
+
+            <div class="replay-lab-grid">
+              <div class="replay-video-col">
+                <div id="replayPlayerBox" class="replay-player-box">
+                  <video id="replayVideoEl" playsinline class="replay-video" title="Bấm để Phát / Tạm dừng"></video>
+                  <div id="replayEmptyPlaceholder" class="replay-empty">
+                    Chưa chọn video nào. Chọn một trận bên dưới để xem lại hoặc tải về máy.
+                  </div>
+                </div>
+
+                <div class="playback-bar">
+                  <div class="playback-left">
+                    <button id="btnPlayPause" class="btn btn-sm btn-dark" disabled>▶ Phát</button>
+                    <button id="btnStepBack" class="btn btn-xs btn-outline btn-step" disabled title="Tua lùi 3 giây">-3s</button>
+                    <button id="btnStepFwd" class="btn btn-xs btn-outline btn-step" disabled title="Tua tới 3 giây">+3s</button>
+                    <div class="speed-group">
+                      <button class="speed-btn" data-rate="0.25">0.25x</button>
+                      <button class="speed-btn" data-rate="0.5">0.5x</button>
+                      <button class="speed-btn active" data-rate="1">1x</button>
+                    </div>
+                  </div>
+                  <div class="playback-scrubber">
+                    <input id="videoScrubber" type="range" min="0" max="100" value="0" step="0.1" disabled />
+                    <span id="timeLabel" class="mono">00:00 / 00:00</span>
+                    <button id="btnReplayFullscreen" class="btn btn-xs btn-outline" disabled title="Phóng to toàn màn hình">⛶</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="replay-analytics-col">
+                <div class="analytics-col-title">⚡ CHỈ SỐ &amp; MỐC SMASH HIGHLIGHT</div>
+                <div id="replaySummaryStrip" class="replay-summary-strip">Chọn một trận đấu đã lưu để xem chi tiết thông số Smash và bước chạy.</div>
+                <div id="replayHighlights" class="replay-highlights hidden"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="pro-panel archive-panel">
+            <div class="panel-header-strip">
+              <h3>🗂️ KHO DỮ LIỆU TRẬN ĐẤU ĐÃ LƯU</h3>
+              <div class="archive-toolbar-actions">
+                <span id="roomBadge" class="badge room-badge" title="Mỗi phòng giữ kho trận đấu riêng">🔑 Phòng: local</span>
+                <button id="btnChangeRoom" class="btn btn-xs btn-outline" title="Đổi mã CLB / phòng riêng">Đổi phòng</button>
+                <button id="btnCopyRoomLink" class="btn btn-xs btn-outline" title="Sao chép link chia sẻ kèm phòng">🔗 Link phòng</button>
+                <button id="btnRefreshHistory" class="btn btn-xs btn-outline">↻ Tải lại</button>
+              </div>
+            </div>
+            <div id="cloudNoticeBar" class="cloud-notice hidden">
+              ☁️ <strong>Bản Cloud Free:</strong> Video chỉ lưu tạm trên server — hãy bấm <strong>⬇ Tải Video</strong> sau trận để lưu giữ vĩnh viễn trên máy bạn.
+            </div>
+            <div id="savedMatchesList" class="saved-matches-gallery">
+              <div class="empty-note">Chưa có trận đấu nào được lưu.</div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Hidden legacy telemetry nodes kept synced cleanly if needed -->
+  <span id="lblModeBadge" class="hidden">Đánh Đôi</span>
+  <span id="setsA" class="hidden">0</span>
+  <span id="setsB" class="hidden">0</span>
+  <span id="lblSetHistory" class="hidden"></span>
+  <span id="valShuttleSpeed" class="hidden">0</span>
+  <span id="valMaxFlightSpeed" class="hidden">0</span>
+  <span id="valLastSmash" class="hidden">0</span>
+  <span id="valSmashCount" class="hidden">0</span>
+  <span id="valSmashMaxStrip" class="hidden">0</span>
+  <div id="gaugeShuttle" class="hidden"></div>
+  <div id="gaugeSmash" class="hidden"></div>
+
+  <!-- Settings / CV Tuning Modal -->
+  <div id="tuningModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ Tinh chỉnh Ánh sáng, Cảm biến &amp; Vật lý</h3>
+        <button id="btnCloseTuning" class="btn btn-xs btn-outline">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tuning-toggles">
+          <label class="toggle-chip"><input type="checkbox" id="chkAiPose" checked /><span>AI MoveNet quét toàn thân</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="chkTrackNet" /><span>TrackNetV3 AI FP16 (Deep Learning — 22MB)</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="chkShowOverlay" checked /><span>Hiện vòng chân &amp; tốc độ cầu</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="chkHeatmap" checked /><span>Bản đồ nhiệt 2D</span></label>
+        </div>
+        <div class="preset-pills">
+          <button class="btn btn-xs btn-outline preset-btn active" data-preset="indoor">🏟️ Sân Trong Nhà</button>
+          <button class="btn btn-xs btn-outline preset-btn" data-preset="bright">☀️ Sáng Mạnh</button>
+          <button class="btn btn-xs btn-outline preset-btn" data-preset="dim">🌙 Sân Tối</button>
+          <label class="btn btn-xs btn-secondary file-btn" title="Tùy chọn: nạp file tracknet3.onnx từ máy">
+            📂 Nạp TrackNet (.onnx)
+            <input id="fileOnnxInput" type="file" accept=".onnx" hidden />
+          </label>
+        </div>
+        <div class="tuning-grid">
+          <label class="slider-row">
+            <span>Màu quả cầu cần Focus:
+              <select id="selShuttleColor" class="select-compact" style="margin-left:8px">
+                <option value="white" selected>🏸 Cầu lông Trắng (Lọc nhiễu mạnh)</option>
+                <option value="yellow">🟡 Cầu nhựa Vàng / Xanh</option>
+                <option value="auto">✨ Tự động (Trắng + Vàng)</option>
+              </select>
+            </span>
+          </label>
+          <label class="slider-row">
+            <span>Ngưỡng cú đập Smash: <strong id="valSmashThresh">135 km/h</strong></span>
+            <input id="rngSmashThresh" type="range" min="90" max="280" step="5" value="135" />
+          </label>
+          <label class="slider-row">
+            <span>Độ nhạy phát hiện cầu: <strong id="valMotionThresh">25</strong></span>
+            <input id="rngMotionThresh" type="range" min="12" max="55" step="1" value="25" />
+          </label>
+          <label class="slider-row">
+            <span>Độ sáng quả cầu tối thiểu: <strong id="valBrightThresh">145</strong></span>
+            <input id="rngBrightThresh" type="range" min="110" max="235" step="1" value="145" />
+          </label>
+          <label class="slider-row">
+            <span>Chiều dài bước chạy: <strong id="valStride">0.62 m</strong></span>
+            <input id="rngStride" type="range" min="0.40" max="0.95" step="0.02" value="0.62" />
+          </label>
+          <label class="slider-row">
+            <span>Bù độ cao bay 3D (Parallax): <strong id="valFlightScale">0.78x</strong></span>
+            <input id="rngFlightScale" type="range" min="0.50" max="1.25" step="0.02" value="0.78" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Connection & Field Deployment Modal -->
+  <div id="mobileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📱 Đem ra sân bằng Điện thoại (HTTPS &amp; Offline)</h3>
+        <button id="btnCloseMobileModal" class="btn btn-xs btn-outline">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>1. Mở qua Wi-Fi nội bộ (chung mạng với máy tính):</strong></p>
+        <div id="lanUrlBox" class="lan-url-box">Đang dò IP mạng LAN...</div>
+
+        <div class="offline-ai-card">
+          <div class="offline-ai-row">
+            <span>Trạng thái AI TrackNetV3 (offline trên điện thoại):</span>
+            <strong id="offlineModelStatus">⏳ Đang kiểm tra...</strong>
+          </div>
+          <button id="btnPreloadTrackNet" class="btn btn-sm btn-secondary">⬇️ Tải sẵn AI TrackNet về điện thoại (dùng không cần mạng)</button>
+        </div>
+
+        <div class="modal-tips">
+          <ul>
+            <li><strong>Nếu sân không có Wi-Fi chung máy tính (dùng 4G/5G):</strong> chạy lệnh <code>cloudflared tunnel --url http://localhost:3099</code> trên máy tính để có link HTTPS công khai dùng Camera 60fps ngay trên iPhone/Android (không cần cài chứng chỉ).</li>
+            <li>Khi vào lần đầu qua LAN HTTPS tự ký, chọn <em>Nâng cao / Advanced → Tiếp tục truy cập</em> 1 lần rồi bấm <strong>Thêm vào màn hình chính (PWA)</strong>.</li>
+            <li>Đặt chân máy cao ~1.8–2.5m phía sau góc sân, căn 4 góc 1 lần rồi dùng nút <strong>📌 Dùng 4 góc cũ</strong> cho những lần sau.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/homography.js"></script>
+  <script src="/js/court-detector.js"></script>
+  <script src="/js/scoring.js"></script>
+  <script src="/js/cv-engine.js"></script>
+  <script src="/js/ai-pose.js"></script>
+  <script src="/js/shuttle-ai.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/webm-fix.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

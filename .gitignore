@@ -1,0 +1,6 @@
+# Local runtime match recordings, metadata & self-signed certs
+data/videos/
+data/certs/
+data/matches.json
+*.log
+.env

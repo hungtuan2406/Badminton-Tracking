@@ -1,0 +1,7 @@
+data/videos/*
+data/certs/*
+data/matches.json
+*.log
+node_modules
+.git
+.env
