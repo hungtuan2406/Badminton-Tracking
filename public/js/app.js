@@ -223,6 +223,37 @@
   let serverGoogleClientId = '';
   let gsiLoaded = false;
 
+  // Interactive 60fps Broadcast Arena Simulator on the Landing Page (runs ONLY while logged out)
+  const heroDemoCanvas = document.getElementById('heroDemoCanvas');
+  const heroLiveSpeed = document.getElementById('heroLiveSpeed');
+  const heroLivePeak = document.getElementById('heroLivePeak');
+  const heroLiveRally = document.getElementById('heroLiveRally');
+  const heroAthletesTicker = document.getElementById('heroAthletesTicker');
+  const demoModeBtns = document.querySelectorAll('.demo-mode-btn');
+  const heroDemo =
+    window.BadmintonLandingDemo && heroDemoCanvas
+      ? window.BadmintonLandingDemo.createLandingDemo(heroDemoCanvas, {
+          onMetrics(m) {
+            if (heroLiveSpeed) heroLiveSpeed.innerHTML = `${m.speedKmh} <small>km/h</small>`;
+            if (heroLivePeak) heroLivePeak.innerHTML = `${m.peakKmh} <small>km/h</small>`;
+            if (heroLiveRally) heroLiveRally.textContent = String(m.rallyShots);
+            if (heroAthletesTicker) {
+              heroAthletesTicker.innerHTML = m.players
+                .map((p) => `<span><i style="background:${p.color}"></i><b>${p.id}</b> ${p.steps} bước</span>`)
+                .join('');
+            }
+          }
+        })
+      : null;
+
+  demoModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      demoModeBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (heroDemo) heroDemo.setMode(btn.dataset.demoMode || 'smash');
+    });
+  });
+
   function setAuthError(msg) {
     if (!authErrorBox) return;
     if (!msg) {
@@ -260,6 +291,11 @@
     const loggedIn = Boolean(currentUser && currentUser.id);
     if (authLandingScreen) authLandingScreen.classList.toggle('hidden', loggedIn);
     if (proAppShell) proAppShell.classList.toggle('hidden', !loggedIn);
+
+    if (heroDemo) {
+      if (loggedIn || document.hidden) heroDemo.stop();
+      else heroDemo.start();
+    }
 
     if (loggedIn) {
       if (railUserName) railUserName.textContent = currentUser.name || currentUser.email;

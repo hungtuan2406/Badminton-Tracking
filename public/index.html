@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=48" />
+  <link rel="stylesheet" href="/css/styles.css?v=49" />
 </head>
 <body>
   <!-- Brief boot splash while /api/auth/me resolves (prevents login flash for signed-in users) -->
@@ -34,103 +34,115 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- DEDICATED FULL-SCREEN SPORTS AUTH PORTAL                  -->
+  <!-- DEDICATED FULL-SCREEN BROADCAST ARENA AUTH PORTAL         -->
   <!-- ========================================================= -->
   <section id="authLandingScreen" class="auth-landing hidden" aria-label="Đăng nhập hoặc Đăng ký">
     <div class="auth-stadium-bg" aria-hidden="true"></div>
-    <div class="auth-landing-inner">
-      <!-- Left: Athletic Stadium Showcase -->
-      <div class="auth-hero-col">
-        <div class="hero-brand-row">
-          <div class="brand-crest hero-crest" aria-hidden="true">
-            <svg viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <g transform="rotate(42 18 18)">
-                <path d="M12.5 19.5L8.2 7.2L12.6 8.4L16.2 6L18 8.6L19.8 6L23.4 8.4L27.8 7.2L23.5 19.5Z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
-                <path d="M15.2 19.5L13.2 8.2M18 19.5V8.6M20.8 19.5L22.8 8.2" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
-                <path d="M11 14.5H25" stroke="rgba(255,255,255,0.85)" stroke-width="1.3" stroke-linecap="round"/>
-                <rect x="12.2" y="19.5" width="11.6" height="3.1" rx="1.2" fill="#f59e0b"/>
-                <path d="M12.8 22.8H23.2C23.2 26.8 20.9 29.6 18 29.6C15.1 29.6 12.8 26.8 12.8 22.8Z" fill="#ffffff"/>
-              </g>
-            </svg>
-          </div>
-          <div class="hero-brand-text">
-            <span class="hero-brand-kicker">BADMINTON VISION <span class="pro-chip">PRO</span></span>
-            <small>AI COURT TELEMETRY &amp; TRACKING LAB</small>
-          </div>
-        </div>
+    <div class="auth-scanbeam" aria-hidden="true"></div>
 
-        <h2 class="hero-headline">
-          PHÂN TÍCH MỌI CÚ ĐẬP CẦU <span class="hero-accent">CHUẨN ĐẤU TRƯỜNG.</span>
-        </h2>
-        <p class="hero-lead">
-          Đo tốc độ cầu bay &amp; smash theo thời gian thực, nhận diện 4 góc sân BWF, đếm bước di chuyển VĐV 60fps và lưu kho video riêng tư cho từng tài khoản.
-        </p>
-
-        <!-- Stylized Vector Broadcast Court Telemetry Preview -->
-        <div class="hero-court-card" aria-hidden="true">
-          <div class="court-card-top">
-            <span class="court-live-dot"><span></span> LIVE TELEMETRY PREVIEW</span>
-            <span class="court-smash-badge">⚡ 286 km/h SMASH LOCK</span>
-          </div>
-          <svg viewBox="0 0 460 210" class="hero-court-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Perspective court floor -->
-            <polygon points="75,34 385,34 440,188 20,188" fill="#0d4a3a" fill-opacity="0.58" stroke="#34d399" stroke-width="2"/>
-            <!-- Singles sidelines -->
-            <line x1="98" y1="34" x2="54" y2="188" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1.2"/>
-            <line x1="362" y1="34" x2="406" y2="188" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1.2"/>
-            <!-- Center & service lines -->
-            <line x1="230" y1="34" x2="230" y2="188" stroke="#6ee7b7" stroke-opacity="0.5" stroke-width="1.2"/>
-            <line x1="60" y1="74" x2="400" y2="74" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1.2"/>
-            <line x1="40" y1="126" x2="420" y2="126" stroke="#6ee7b7" stroke-opacity="0.55" stroke-width="1.2"/>
-            <!-- Net line -->
-            <line x1="48" y1="100" x2="412" y2="100" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="5 3"/>
-            <text x="230" y="94" fill="#fde68a" font-size="9" font-weight="700" text-anchor="middle" font-family="monospace">NET 6.70m</text>
-            <!-- Athlete tactical rings -->
-            <ellipse cx="145" cy="156" rx="22" ry="7" fill="rgba(16,185,129,0.22)" stroke="#34d399" stroke-width="2"/>
-            <circle cx="145" cy="140" r="5" fill="#34d399"/>
-            <text x="145" y="176" fill="#a7f3d0" font-size="9.5" font-weight="700" text-anchor="middle" font-family="monospace">A1 · 24 bước</text>
-
-            <ellipse cx="322" cy="148" rx="22" ry="7" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/>
-            <circle cx="322" cy="132" r="5" fill="#38bdf8"/>
-            <text x="322" y="168" fill="#bae6fd" font-size="9.5" font-weight="700" text-anchor="middle" font-family="monospace">A2 · 19 bước</text>
-
-            <ellipse cx="168" cy="56" rx="14" ry="4.5" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" stroke-width="1.6"/>
-            <ellipse cx="294" cy="58" rx="14" ry="4.5" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="1.6"/>
-
-            <!-- Glowing Smash Arc -->
-            <path d="M168 52 Q 250 10 318 134" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" class="hero-smash-arc"/>
-            <circle cx="318" cy="134" r="6" fill="#fde047" stroke="#f43f5e" stroke-width="2" class="hero-shuttle-dot"/>
+    <!-- Top Live Broadcast Header Strip -->
+    <header class="landing-broadcast-bar">
+      <div class="hero-brand-row">
+        <div class="brand-crest hero-crest" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g transform="rotate(42 18 18)">
+              <path d="M12.5 19.5L8.2 7.2L12.6 8.4L16.2 6L18 8.6L19.8 6L23.4 8.4L27.8 7.2L23.5 19.5Z" fill="rgba(255,255,255,0.2)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M15.2 19.5L13.2 8.2M18 19.5V8.6M20.8 19.5L22.8 8.2" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M11 14.5H25" stroke="rgba(255,255,255,0.85)" stroke-width="1.3" stroke-linecap="round"/>
+              <rect x="12.2" y="19.5" width="11.6" height="3.1" rx="1.2" fill="#f59e0b"/>
+              <path d="M12.8 22.8H23.2C23.2 26.8 20.9 29.6 18 29.6C15.1 29.6 12.8 26.8 12.8 22.8Z" fill="#ffffff"/>
+            </g>
           </svg>
         </div>
+        <div class="hero-brand-text">
+          <span class="hero-brand-kicker">BADMINTON VISION <span class="pro-chip">PRO</span></span>
+          <small>BWF 6.10M × 13.40M AI BROADCAST ENGINE</small>
+        </div>
+      </div>
 
-        <div class="hero-metrics-strip">
-          <div class="hm-pill">
-            <strong>60 FPS</strong>
-            <span>Pose &amp; Court Lock</span>
+      <div class="landing-ticker-pills">
+        <span class="ticker-pill live"><i></i> LIVE 60FPS AI</span>
+        <span class="ticker-pill">🎯 12-BRANCH MHT SHUTTLE</span>
+        <span class="ticker-pill">⚡ TRACKNET V3 READY</span>
+        <span class="ticker-pill">🛡️ CLOUD ACCOUNT VAULT</span>
+      </div>
+    </header>
+
+    <div class="auth-landing-inner">
+      <!-- Left: Interactive Broadcast Arena Console Showcase -->
+      <div class="auth-hero-col">
+        <div class="hero-copy-block">
+          <h2 class="hero-headline">
+            TRẢI NGHIỆM <span class="hero-accent">CÔNG NGHỆ HAWK-EYE AI</span> TRÊN CHÍNH SÂN CẦU LÔNG CỦA BẠN.
+          </h2>
+          <p class="hero-lead">
+            Bấm trực tiếp lên sân mô phỏng bên dưới để thử hiệu ứng bắt cầu <strong>Smash &gt; 280 km/h</strong>, bản đồ nhiệt bước chạy và lưới sân BWF trước khi vào phân tích trận thật.
+          </p>
+        </div>
+
+        <!-- Interactive 60fps Live Arena Canvas Console -->
+        <div class="hero-broadcast-console">
+          <div class="console-chrome-bar">
+            <div class="console-title">
+              <span class="court-live-dot"><span></span> ARENA SIMULATOR • INTERACTIVE</span>
+            </div>
+            <div class="demo-mode-tabs" role="group" aria-label="Chế độ xem mô phỏng">
+              <button type="button" class="demo-mode-btn active" data-demo-mode="smash">⚡ Smash &amp; Quỹ Đạo</button>
+              <button type="button" class="demo-mode-btn" data-demo-mode="heatmap">🔥 Heatmap Bước Chạy</button>
+              <button type="button" class="demo-mode-btn" data-demo-mode="hawkeye">📐 Lưới BWF 3D</button>
+            </div>
           </div>
-          <div class="hm-pill">
-            <strong>MHT 12x</strong>
-            <span>Bắt cầu đa giả thuyết</span>
+
+          <div class="hero-canvas-stage">
+            <canvas id="heroDemoCanvas" width="720" height="405" title="Bấm vào điểm bất kỳ trên sân để mô phỏng cú đập Smash!"></canvas>
+
+            <!-- Floating Top-Left Live HUD Overlay -->
+            <div class="hero-hud-telemetry">
+              <div class="hud-metric-tile">
+                <label>TỐC ĐỘ CẦU</label>
+                <strong id="heroLiveSpeed" class="mono">286 <small>km/h</small></strong>
+              </div>
+              <div class="hud-metric-tile smash">
+                <label>MAX SMASH</label>
+                <strong id="heroLivePeak" class="mono">294 <small>km/h</small></strong>
+              </div>
+              <div class="hud-metric-tile">
+                <label>SỐ CÚ ĐÁNH</label>
+                <strong id="heroLiveRally" class="mono">12</strong>
+              </div>
+            </div>
+
+            <!-- Interactive Click Hint -->
+            <div class="hero-tap-hint">👆 Bấm vào sân để mô phỏng cú Smash!</div>
           </div>
-          <div class="hm-pill">
-            <strong>Private Cloud</strong>
-            <span>Kho video theo tài khoản</span>
+
+          <!-- Bottom Live Athlete Strip synced from demo loop -->
+          <div id="heroAthletesTicker" class="hero-athletes-ticker">
+            <span><i style="background:#10b981"></i><b>A1</b> 18 bước</span>
+            <span><i style="background:#38bdf8"></i><b>A2</b> 24 bước</span>
+            <span><i style="background:#a78bfa"></i><b>B1</b> 16 bước</span>
+            <span><i style="background:#f59e0b"></i><b>B2</b> 21 bước</span>
           </div>
         </div>
       </div>
 
-      <!-- Right: Crisp Polar Sign-In / Sign-Up Card -->
+      <!-- Right: Dark Broadcast Glass Sign-In / Sign-Up Card -->
       <div class="auth-form-col">
-        <div class="auth-portal-card">
+        <div class="auth-portal-card pro-glass-card">
+          <div class="card-corner tl"></div>
+          <div class="card-corner tr"></div>
+          <div class="card-corner bl"></div>
+          <div class="card-corner br"></div>
+
           <div class="portal-card-head">
-            <span class="portal-step-badge">BADMINTON AI ACCESS</span>
+            <span class="portal-step-badge">⚡ PLAYER &amp; CLUB ACCESS</span>
             <h1 id="authModalTitle">Đăng nhập vào Sân Đấu</h1>
-            <p id="authPortalSub">Đăng nhập hoặc tạo tài khoản mới để sử dụng Badminton AI Tracking và xem kho video của riêng bạn.</p>
+            <p id="authPortalSub">Đăng nhập bằng Google hoặc Email để mở khóa Camera AI 60fps &amp; kho lưu trữ video trận đấu của riêng bạn.</p>
           </div>
 
           <div id="modalGoogleBtnWrap" class="google-btn-wrap hidden"></div>
-          <div id="googleSetupHint" class="google-setup-hint hidden">
-            💡 Để bật nút Google chính chủ, hãy cấu hình <code>GOOGLE_CLIENT_ID</code> trên server. Bạn vẫn có thể đăng ký bằng Email bên dưới ngay lập tức!
+          <div id="googleSetupHint" class="google-setup-subtle hidden">
+            Đăng nhập bằng Google tự kích hoạt khi có <code>GOOGLE_CLIENT_ID</code> trên server.
           </div>
 
           <div class="auth-divider"><span>hoặc dùng Email &amp; Mật khẩu</span></div>
@@ -157,8 +169,10 @@
             <button id="btnAuthSubmit" type="submit" class="btn auth-cta-btn">🏸 VÀO SÂN BADMINTON AI</button>
           </form>
 
-          <div class="portal-security-note">
-            🔒 Video bạn quay &amp; tải lên chỉ hiển thị duy nhất trong tài khoản của bạn.
+          <div class="portal-capabilities">
+            <span>✓ Quay &amp; phân tích 60fps</span>
+            <span>✓ Chấm điểm Đơn/Đôi BWF</span>
+            <span>✓ Kho video riêng tư</span>
           </div>
         </div>
       </div>
@@ -660,14 +674,15 @@
     </div>
   </div>
 
-  <script src="/js/homography.js?v=48"></script>
-  <script src="/js/court-detector.js?v=48"></script>
-  <script src="/js/scoring.js?v=48"></script>
-  <script src="/js/cv-engine.js?v=48"></script>
-  <script src="/js/ai-pose.js?v=48"></script>
-  <script src="/js/shuttle-ai.js?v=48"></script>
-  <script src="/js/audio.js?v=48"></script>
-  <script src="/js/webm-fix.js?v=48"></script>
-  <script src="/js/app.js?v=48"></script>
+  <script src="/js/homography.js?v=49"></script>
+  <script src="/js/court-detector.js?v=49"></script>
+  <script src="/js/scoring.js?v=49"></script>
+  <script src="/js/cv-engine.js?v=49"></script>
+  <script src="/js/ai-pose.js?v=49"></script>
+  <script src="/js/shuttle-ai.js?v=49"></script>
+  <script src="/js/audio.js?v=49"></script>
+  <script src="/js/webm-fix.js?v=49"></script>
+  <script src="/js/landing-demo.js?v=49"></script>
+  <script src="/js/app.js?v=49"></script>
 </body>
 </html>
