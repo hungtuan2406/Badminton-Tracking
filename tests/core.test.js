@@ -714,17 +714,33 @@ test('CV engine rejects 1-2 noisy sparkles and small jitter without phantom spee
   assert.equal(check.valid, false);
 });
 
+async function registerTestUserAndGetCookie(base, name, email, password = 'password123') {
+  const res = await fetch(`${base}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, password })
+  });
+  const cookieHeader = (res.headers.get('set-cookie') || '').split(';')[0];
+  const json = await res.json();
+  return { res, cookie: cookieHeader, json };
+}
+
 test('Server POST /api/matches and DELETE /api/matches/:id round-trip cleans up record', async () => {
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bv-test18-'));
   const { createServer } = require('../server');
-  const srv = createServer();
+  const srv = createServer({ dataDir: tmpDir });
   await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
   const { port } = srv.address();
   const base = `http://127.0.0.1:${port}`;
 
   try {
+    const { cookie } = await registerTestUserAndGetCookie(base, 'Tester 18', 't18@example.com');
     const createRes = await fetch(`${base}/api/matches`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
       body: JSON.stringify({ mode: 'doubles', maxSmashKmh: 188 })
     });
     assert.equal(createRes.status, 201);
@@ -732,11 +748,12 @@ test('Server POST /api/matches and DELETE /api/matches/:id round-trip cleans up 
     assert.ok(created.match && created.match.id);
 
     const delRes = await fetch(`${base}/api/matches/${encodeURIComponent(created.match.id)}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: { Cookie: cookie }
     });
     assert.equal(delRes.status, 200);
 
-    const listRes = await fetch(`${base}/api/matches`);
+    const listRes = await fetch(`${base}/api/matches`, { headers: { Cookie: cookie } });
     const listData = await listRes.json();
     assert.equal(
       listData.matches.some((m) => m.id === created.match.id),
@@ -745,6 +762,7 @@ test('Server POST /api/matches and DELETE /api/matches/:id round-trip cleans up 
     );
   } finally {
     await new Promise((resolve) => srv.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
@@ -1083,22 +1101,23 @@ test('WebM Duration patcher + HTTP 206 range + PlayerTracker recovery + anti-gli
   assert.equal(dv.getFloat64(0, false), 12340);
 
   // 2. Server POST /api/videos + GET /api/videos/:name with HTTP Range -> 206 Partial Content
-  const srv = createServer();
+  const os = require('os');
+  const tmpDir26 = fs.mkdtempSync(path.join(os.tmpdir(), 'bv-test26-'));
+  const srv = createServer({ dataDir: tmpDir26 });
   await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
   const { port } = srv.address();
   const base = `http://127.0.0.1:${port}`;
-  let uploadedFile = null;
   try {
+    const { cookie } = await registerTestUserAndGetCookie(base, 'Range Tester', 'range26@example.com');
     const upRes = await fetch(`${base}/api/videos`, {
       method: 'POST',
-      headers: { 'Content-Type': 'video/webm' },
+      headers: { 'Content-Type': 'video/webm', Cookie: cookie },
       body: Buffer.from(patched)
     });
     assert.equal(upRes.status, 201);
     const upJson = await upRes.json();
-    uploadedFile = upJson.filename;
     const rangeRes = await fetch(`${base}${upJson.url}`, {
-      headers: { Range: 'bytes=0-3' }
+      headers: { Range: 'bytes=0-3', Cookie: cookie }
     });
     assert.equal(rangeRes.status, 206);
     assert.equal(rangeRes.headers.get('accept-ranges'), 'bytes');
@@ -1107,10 +1126,7 @@ test('WebM Duration patcher + HTTP 206 range + PlayerTracker recovery + anti-gli
     assert.deepEqual(Array.from(chunk), [0x1a, 0x45, 0xdf, 0xa3]);
   } finally {
     await new Promise((resolve) => srv.close(resolve));
-    if (uploadedFile) {
-      const fp = path.join(__dirname, '..', 'data', 'videos', uploadedFile);
-      if (fs.existsSync(fp)) fs.unlinkSync(fp);
-    }
+    fs.rmSync(tmpDir26, { recursive: true, force: true });
   }
 
   // 3. PlayerTracker.update filters 1-frame jump noise and recovers cleanly on 2nd confirmed AI frame
@@ -1476,43 +1492,50 @@ test('v40 Server reports bundled FP16 TrackNetV3 model and serves custom replay 
 
 test('v44 Streaming POST /api/videos + HTTP 206 range + DELETE match cleans up video file on Windows cleanly', async () => {
   const fs = require('fs');
+  const os = require('os');
   const path = require('path');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bv-test34-'));
   const { createServer } = require('../server');
-  const srv = createServer();
+  const srv = createServer({ dataDir: tmpDir });
   await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
   const { port } = srv.address();
   const base = `http://127.0.0.1:${port}`;
 
   try {
+    const { cookie } = await registerTestUserAndGetCookie(base, 'Video Owner', 'vid@example.com');
     const sampleBuf = Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08]);
     const upRes = await fetch(`${base}/api/videos`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/octet-stream', 'X-Video-Ext': 'webm' },
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Video-Ext': 'webm', Cookie: cookie },
       body: sampleBuf
     });
     assert.equal(upRes.status, 201);
     const upJson = await upRes.json();
     assert.ok(upJson.ok && upJson.filename && upJson.bytes === sampleBuf.length);
 
-    const rangeRes = await fetch(`${base}${upJson.url}`, { headers: { Range: 'bytes=0-3' } });
+    const rangeRes = await fetch(`${base}${upJson.url}`, { headers: { Range: 'bytes=0-3', Cookie: cookie } });
     assert.equal(rangeRes.status, 206);
     const slice = Buffer.from(await rangeRes.arrayBuffer());
     assert.equal(slice.length, 4);
 
     const mRes = await fetch(`${base}/api/matches`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
       body: JSON.stringify({ mode: 'doubles', maxSmashKmh: 150, videoFilename: upJson.filename, videoUrl: upJson.url })
     });
     assert.equal(mRes.status, 201);
     const { match } = await mRes.json();
 
-    const delRes = await fetch(`${base}/api/matches/${encodeURIComponent(match.id)}`, { method: 'DELETE' });
+    const delRes = await fetch(`${base}/api/matches/${encodeURIComponent(match.id)}`, {
+      method: 'DELETE',
+      headers: { Cookie: cookie }
+    });
     assert.equal(delRes.status, 200);
-    const vidPath = path.join(__dirname, '..', 'data', 'videos', upJson.filename);
+    const vidPath = path.join(tmpDir, 'videos', upJson.filename);
     assert.equal(fs.existsSync(vidPath), false, 'Uploaded test video file should be deleted cleanly from disk');
   } finally {
     await new Promise((resolve) => srv.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
@@ -1522,8 +1545,12 @@ test('VPS production hardening: cache headers for SW/ONNX and valid PM2 ecosyste
   assert.equal(eco.apps[0].env_production.DISABLE_LOCAL_HTTPS, '1');
   assert.equal(eco.apps[0].env_production.HOST, '127.0.0.1');
 
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bv-test35-'));
   const { createServer } = require('../server');
-  const srv = createServer();
+  const srv = createServer({ dataDir: tmpDir });
   await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
   const { port } = srv.address();
   const base = `http://127.0.0.1:${port}`;
@@ -1540,42 +1567,155 @@ test('VPS production hardening: cache headers for SW/ONNX and valid PM2 ecosyste
     await onnxRes.arrayBuffer();
   } finally {
     await new Promise((resolve) => srv.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
 test('Cloud room isolation separates matches per roomId and blocks cross-room DELETE with 403', async () => {
   const fs = require('fs');
+  const os = require('os');
   const path = require('path');
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'Dockerfile')), 'Dockerfile must exist for Koyeb/Docker Cloud Free deploy');
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'render.yaml')), 'render.yaml must exist for Render Free deploy');
 
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bv-test36-'));
   const { createServer } = require('../server');
-  const srv = createServer();
+  const srv = createServer({ dataDir: tmpDir });
   await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
   const { port } = srv.address();
   const base = `http://127.0.0.1:${port}`;
 
   try {
+    const { cookie } = await registerTestUserAndGetCookie(base, 'Room Owner', 'room@example.com');
     const createA = await fetch(`${base}/api/matches?room=clubA`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Cookie: cookie },
       body: JSON.stringify({ mode: 'doubles', maxSmashKmh: 175, roomId: 'clubA' })
     });
     assert.equal(createA.status, 201);
     const { match: mA } = await createA.json();
     assert.equal(mA.roomId, 'clubA');
 
-    const listA = await (await fetch(`${base}/api/matches?room=clubA`)).json();
-    const listB = await (await fetch(`${base}/api/matches?room=clubB`)).json();
+    const listA = await (await fetch(`${base}/api/matches?room=clubA`, { headers: { Cookie: cookie } })).json();
+    const listB = await (await fetch(`${base}/api/matches?room=clubB`, { headers: { Cookie: cookie } })).json();
     assert.equal(listA.matches.some((m) => m.id === mA.id), true, 'clubA should see its own match');
     assert.equal(listB.matches.some((m) => m.id === mA.id), false, 'clubB must NOT see clubA match');
 
-    const crossDel = await fetch(`${base}/api/matches/${encodeURIComponent(mA.id)}?room=clubB`, { method: 'DELETE' });
+    const crossDel = await fetch(`${base}/api/matches/${encodeURIComponent(mA.id)}?room=clubB`, {
+      method: 'DELETE',
+      headers: { Cookie: cookie }
+    });
     assert.equal(crossDel.status, 403, 'Deleting another room match must return 403');
 
-    const cleanDel = await fetch(`${base}/api/matches/${encodeURIComponent(mA.id)}?room=clubA`, { method: 'DELETE' });
+    const cleanDel = await fetch(`${base}/api/matches/${encodeURIComponent(mA.id)}?room=clubA`, {
+      method: 'DELETE',
+      headers: { Cookie: cookie }
+    });
     assert.equal(cleanDel.status, 200);
   } finally {
     await new Promise((resolve) => srv.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Auth & Google Sign-In strictly enforce per-account video and match ownership (401 unauth, 403 cross-user)', async () => {
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bv-auth-'));
+  const { createServer } = require('../server');
+  const MOCK_CLIENT_ID = 'mock-google-client-123.apps.googleusercontent.com';
+
+  const srv = createServer({
+    dataDir: tmpDir,
+    googleClientId: MOCK_CLIENT_ID,
+    verifyGoogleToken: async (credential) => {
+      if (credential === 'valid-google-token-user-b') {
+        return {
+          aud: MOCK_CLIENT_ID,
+          sub: 'google-sub-999',
+          email: 'googleplayer@gmail.com',
+          email_verified: 'true',
+          name: 'Google Smasher',
+          picture: 'https://example.com/avatar.png',
+          exp: Math.floor(Date.now() / 1000) + 3600
+        };
+      }
+      throw new Error('Bad Google token');
+    }
+  });
+  await new Promise((resolve) => srv.listen(0, '127.0.0.1', resolve));
+  const { port } = srv.address();
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    // 1. Unauthenticated requests to matches/videos must be blocked (401)
+    assert.equal((await fetch(`${base}/api/matches`)).status, 401);
+    assert.equal((await fetch(`${base}/api/videos`, { method: 'POST', body: Buffer.from('abc') })).status, 401);
+    assert.equal((await fetch(`${base}/api/auth/me`)).status, 200);
+    assert.equal((await (await fetch(`${base}/api/auth/me`)).json()).user, null);
+
+    // 2. Register User A, reject duplicate email (409), verify wrong password (401) & valid login
+    const { res: regRes, cookie: cookieA } = await registerTestUserAndGetCookie(base, 'Player A', 'a@badminton.vn', 'secret123');
+    assert.equal(regRes.status, 201);
+    const dupRes = await registerTestUserAndGetCookie(base, 'Player A2', 'a@badminton.vn', 'secret123');
+    assert.equal(dupRes.res.status, 409);
+
+    const badLogin = await fetch(`${base}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'a@badminton.vn', password: 'wrong' })
+    });
+    assert.equal(badLogin.status, 401);
+
+    // 3. Google Sign-In User B succeeds with valid mock credential and rejects invalid credential
+    const badGoogle = await fetch(`${base}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: 'tampered' })
+    });
+    assert.equal(badGoogle.status, 401);
+
+    const gRes = await fetch(`${base}/api/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: 'valid-google-token-user-b' })
+    });
+    assert.equal(gRes.status, 200);
+    const cookieB = (gRes.headers.get('set-cookie') || '').split(';')[0];
+    const gJson = await gRes.json();
+    assert.equal(gJson.user.provider, 'google');
+    assert.equal(gJson.user.email, 'googleplayer@gmail.com');
+
+    // 4. User A uploads a video & saves a match -> User B MUST NOT read video (403), list match, or delete match (403)
+    const upA = await fetch(`${base}/api/videos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', 'X-Video-Ext': 'webm', Cookie: cookieA },
+      body: Buffer.from('user-a-private-video-bytes')
+    });
+    assert.equal(upA.status, 201);
+    const vidA = await upA.json();
+
+    const mResA = await fetch(`${base}/api/matches`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: cookieA },
+      body: JSON.stringify({ mode: 'singles', maxSmashKmh: 205, videoFilename: vidA.filename, videoUrl: vidA.url })
+    });
+    assert.equal(mResA.status, 201);
+    const { match: matchA } = await mResA.json();
+
+    // User A can watch own video & see match
+    assert.equal((await fetch(`${base}${vidA.url}`, { headers: { Cookie: cookieA } })).status, 200);
+    const listA = await (await fetch(`${base}/api/matches`, { headers: { Cookie: cookieA } })).json();
+    assert.equal(listA.matches.length, 1);
+
+    // User B cannot see A's match, cannot stream A's video (403), cannot delete A's match (403)
+    const listB = await (await fetch(`${base}/api/matches`, { headers: { Cookie: cookieB } })).json();
+    assert.equal(listB.matches.length, 0);
+    assert.equal((await fetch(`${base}${vidA.url}`, { headers: { Cookie: cookieB } })).status, 403);
+    assert.equal((await fetch(`${base}/api/matches/${encodeURIComponent(matchA.id)}`, { method: 'DELETE', headers: { Cookie: cookieB } })).status, 403);
+  } finally {
+    await new Promise((resolve) => srv.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

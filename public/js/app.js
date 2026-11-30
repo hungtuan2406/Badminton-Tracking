@@ -194,6 +194,261 @@
   const speedBtns = document.querySelectorAll('.speed-btn');
   let activeHistoryMatchId = null;
 
+  // Auth & Account UI Refs
+  const railGuestBox = document.getElementById('railGuestBox');
+  const railUserBox = document.getElementById('railUserBox');
+  const railUserAvatar = document.getElementById('railUserAvatar');
+  const railUserInitials = document.getElementById('railUserInitials');
+  const railUserName = document.getElementById('railUserName');
+  const railUserEmail = document.getElementById('railUserEmail');
+  const btnOpenAuthModal = document.getElementById('btnOpenAuthModal');
+  const btnLogout = document.getElementById('btnLogout');
+  const historyAuthGate = document.getElementById('historyAuthGate');
+  const pendingSaveBanner = document.getElementById('pendingSaveBanner');
+  const historyGoogleBtnWrap = document.getElementById('historyGoogleBtnWrap');
+  const btnHistoryLogin = document.getElementById('btnHistoryLogin');
+  const btnHistoryRegister = document.getElementById('btnHistoryRegister');
+  const authModal = document.getElementById('authModal');
+  const authModalTitle = document.getElementById('authModalTitle');
+  const btnCloseAuthModal = document.getElementById('btnCloseAuthModal');
+  const modalGoogleBtnWrap = document.getElementById('modalGoogleBtnWrap');
+  const googleSetupHint = document.getElementById('googleSetupHint');
+  const tabAuthLogin = document.getElementById('tabAuthLogin');
+  const tabAuthRegister = document.getElementById('tabAuthRegister');
+  const authForm = document.getElementById('authForm');
+  const authNameField = document.getElementById('authNameField');
+  const authNameInput = document.getElementById('authNameInput');
+  const authEmailInput = document.getElementById('authEmailInput');
+  const authPasswordInput = document.getElementById('authPasswordInput');
+  const authErrorBox = document.getElementById('authErrorBox');
+  const btnAuthSubmit = document.getElementById('btnAuthSubmit');
+
+  let currentUser = null;
+  let pendingUnsavedRecording = null; // { blob, mode, stats, highlights, ext }
+  let authMode = 'login';
+  let serverGoogleClientId = '';
+  let gsiLoaded = false;
+
+  function setAuthError(msg) {
+    if (!authErrorBox) return;
+    if (!msg) {
+      authErrorBox.classList.add('hidden');
+      authErrorBox.textContent = '';
+    } else {
+      authErrorBox.textContent = msg;
+      authErrorBox.classList.remove('hidden');
+    }
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode === 'register' ? 'register' : 'login';
+    const isReg = authMode === 'register';
+    if (tabAuthLogin) tabAuthLogin.classList.toggle('active', !isReg);
+    if (tabAuthRegister) tabAuthRegister.classList.toggle('active', isReg);
+    if (authNameField) authNameField.classList.toggle('hidden', !isReg);
+    if (authModalTitle) authModalTitle.textContent = isReg ? '✨ Đăng ký Tài khoản mới' : '🔐 Đăng nhập Tài khoản';
+    if (btnAuthSubmit) btnAuthSubmit.textContent = isReg ? '✨ Tạo tài khoản' : '🔐 Đăng nhập';
+    if (authPasswordInput) authPasswordInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+    setAuthError('');
+  }
+
+  function openAuthModal(mode = 'login') {
+    setAuthMode(mode);
+    if (authModal) authModal.classList.remove('hidden');
+    setTimeout(() => {
+      if (authMode === 'register' && authNameInput) authNameInput.focus();
+      else if (authEmailInput) authEmailInput.focus();
+    }, 50);
+  }
+
+  function closeAuthModal() {
+    if (authModal) authModal.classList.add('hidden');
+    setAuthError('');
+  }
+
+  function renderAuthUI() {
+    const loggedIn = Boolean(currentUser && currentUser.id);
+    if (railGuestBox) railGuestBox.classList.toggle('hidden', loggedIn);
+    if (railUserBox) railUserBox.classList.toggle('hidden', !loggedIn);
+    if (historyAuthGate) historyAuthGate.classList.toggle('hidden', loggedIn);
+    if (savedMatchesList) savedMatchesList.classList.toggle('hidden', !loggedIn);
+    if (pendingSaveBanner) {
+      pendingSaveBanner.classList.toggle('hidden', loggedIn || !pendingUnsavedRecording);
+    }
+
+    if (loggedIn) {
+      if (railUserName) railUserName.textContent = currentUser.name || currentUser.email;
+      if (railUserEmail) railUserEmail.textContent = currentUser.email || '';
+      if (currentUser.avatarUrl && railUserAvatar && railUserInitials) {
+        railUserAvatar.src = currentUser.avatarUrl;
+        railUserAvatar.classList.remove('hidden');
+        railUserInitials.classList.add('hidden');
+      } else if (railUserAvatar && railUserInitials) {
+        railUserAvatar.classList.add('hidden');
+        railUserInitials.classList.remove('hidden');
+        const initial = (currentUser.name || currentUser.email || 'U').trim().charAt(0).toUpperCase();
+        railUserInitials.textContent = initial;
+      }
+    }
+  }
+
+  async function onAuthSuccess(user) {
+    currentUser = user || null;
+    closeAuthModal();
+    if (authPasswordInput) authPasswordInput.value = '';
+    renderAuthUI();
+
+    if (pendingUnsavedRecording && currentUser) {
+      const pending = pendingUnsavedRecording;
+      pendingUnsavedRecording = null;
+      const saved = await saveMatchAndVideoToHistory(pending.blob, pending.snapshot);
+      if (saved && replaySummaryStrip && pending.snapshot) {
+        replaySummaryStrip.textContent = `Max Smash: ${pending.snapshot.stats.maxSmashKmh} km/h • Cú đánh: ${pending.snapshot.rallyShots} • Bước chạy: Đội A ${pending.snapshot.stats.teamASteps}, Đội B ${pending.snapshot.stats.teamBSteps} • ✅ Đã lưu vào tài khoản ${currentUser.name}!`;
+      }
+    } else if (currentUser) {
+      await loadSavedMatches();
+    }
+  }
+
+  async function handleGoogleCredentialResponse(response) {
+    if (!response || !response.credential) return;
+    setAuthError('');
+    try {
+      const res = await fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential: response.credential })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setAuthError(data.error || 'Đăng nhập Google thất bại.');
+        return;
+      }
+      await onAuthSuccess(data.user);
+    } catch {
+      setAuthError('Không kết nối được server để xác thực Google.');
+    }
+  }
+
+  function initGoogleIdentityServices(clientId) {
+    serverGoogleClientId = clientId || '';
+    const hasGoogle = Boolean(serverGoogleClientId);
+    if (googleSetupHint) googleSetupHint.classList.toggle('hidden', hasGoogle);
+    if (modalGoogleBtnWrap) modalGoogleBtnWrap.classList.toggle('hidden', !hasGoogle);
+    if (historyGoogleBtnWrap) historyGoogleBtnWrap.classList.toggle('hidden', !hasGoogle);
+    if (!hasGoogle || gsiLoaded) return;
+    gsiLoaded = true;
+
+    const mountButtons = () => {
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+      window.google.accounts.id.initialize({
+        client_id: serverGoogleClientId,
+        callback: handleGoogleCredentialResponse
+      });
+      if (modalGoogleBtnWrap) {
+        modalGoogleBtnWrap.innerHTML = '';
+        window.google.accounts.id.renderButton(modalGoogleBtnWrap, {
+          theme: 'outline',
+          size: 'large',
+          width: 340,
+          text: 'continue_with',
+          locale: 'vi'
+        });
+      }
+      if (historyGoogleBtnWrap) {
+        historyGoogleBtnWrap.innerHTML = '';
+        window.google.accounts.id.renderButton(historyGoogleBtnWrap, {
+          theme: 'filled_blue',
+          size: 'large',
+          width: 290,
+          text: 'signin_with',
+          locale: 'vi'
+        });
+      }
+    };
+
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      mountButtons();
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = mountButtons;
+    document.head.appendChild(script);
+  }
+
+  if (btnOpenAuthModal) btnOpenAuthModal.addEventListener('click', () => openAuthModal('login'));
+  if (btnCloseAuthModal) btnCloseAuthModal.addEventListener('click', closeAuthModal);
+  if (authModal) {
+    authModal.addEventListener('click', (e) => {
+      if (e.target === authModal) closeAuthModal();
+    });
+  }
+  if (tabAuthLogin) tabAuthLogin.addEventListener('click', () => setAuthMode('login'));
+  if (tabAuthRegister) tabAuthRegister.addEventListener('click', () => setAuthMode('register'));
+  if (btnHistoryLogin) btnHistoryLogin.addEventListener('click', () => openAuthModal('login'));
+  if (btnHistoryRegister) btnHistoryRegister.addEventListener('click', () => openAuthModal('register'));
+
+  if (authForm) {
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthError('');
+      const email = (authEmailInput && authEmailInput.value.trim()) || '';
+      const password = (authPasswordInput && authPasswordInput.value) || '';
+      const name = (authNameInput && authNameInput.value.trim()) || '';
+      if (btnAuthSubmit) {
+        btnAuthSubmit.disabled = true;
+        btnAuthSubmit.textContent = authMode === 'register' ? '⏳ Đang tạo...' : '⏳ Đang đăng nhập...';
+      }
+      try {
+        const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setAuthError(data.error || 'Có lỗi xảy ra, vui lòng kiểm tra lại.');
+          return;
+        }
+        await onAuthSuccess(data.user);
+      } catch {
+        setAuthError('Không kết nối được server.');
+      } finally {
+        if (btnAuthSubmit) {
+          btnAuthSubmit.disabled = false;
+          setAuthMode(authMode);
+        }
+      }
+    });
+  }
+
+  if (btnLogout) {
+    btnLogout.addEventListener('click', async () => {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch {}
+      currentUser = null;
+      activeHistoryMatchId = null;
+      if (replayVideoEl && replayVideoEl.src && replayVideoEl.src.includes('/api/videos/')) {
+        replayVideoEl.pause();
+        replayVideoEl.removeAttribute('src');
+        replayVideoEl.load();
+        enableReplayControls(false);
+        replayEmptyPlaceholder.classList.remove('hidden');
+        downloadRecLink.classList.add('hidden');
+        if (btnExportStats) btnExportStats.classList.add('hidden');
+        renderReplayHighlights([]);
+        replaySummaryStrip.textContent = 'Đăng nhập để xem lại video đã tải lên tài khoản của bạn.';
+      }
+      if (savedMatchesList) savedMatchesList.innerHTML = '';
+      renderAuthUI();
+    });
+  }
+
   // Room / CLB isolation for multi-user Cloud deployment
   const ROOM_STORAGE_KEY = 'badminton_vision_room_id_v1';
   const sanitizeRoomId = (raw) => String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32);
@@ -1301,12 +1556,30 @@
           pendingAutoSaveOnStop = false;
           let saved = false;
           if (shouldSave) {
-            saved = await saveMatchAndVideoToHistory(blob);
+            if (currentUser) {
+              pendingUnsavedRecording = null;
+              saved = await saveMatchAndVideoToHistory(blob);
+            } else {
+              const snap = match.getSnapshot();
+              const stats = cv.getSummaryStats();
+              pendingUnsavedRecording = {
+                blob,
+                snapshot: {
+                  mode: snap.mode,
+                  stats,
+                  rallyShots: cv.rallyShots,
+                  highlights: [...recordedHighlights],
+                  ext: lastRecordedExt
+                }
+              };
+            }
           }
           openReplayInHistory(blob, saved);
         } else if (pendingAutoSaveOnStop) {
           pendingAutoSaveOnStop = false;
-          await saveMatchAndVideoToHistory(null);
+          if (currentUser) {
+            await saveMatchAndVideoToHistory(null);
+          }
           switchView('history');
         }
       } finally {
@@ -1445,9 +1718,16 @@
     });
   }
 
-  async function saveMatchAndVideoToHistory(videoBlob) {
-    const snap = match.getSnapshot();
-    const stats = cv.getSummaryStats();
+  async function saveMatchAndVideoToHistory(videoBlob, overrideSnap = null) {
+    if (!currentUser) {
+      renderAuthUI();
+      return false;
+    }
+    const mode = overrideSnap ? overrideSnap.mode : match.getSnapshot().mode;
+    const stats = overrideSnap ? overrideSnap.stats : cv.getSummaryStats();
+    const rallyShotsVal = overrideSnap ? overrideSnap.rallyShots : cv.rallyShots;
+    const hlList = overrideSnap ? overrideSnap.highlights : recordedHighlights;
+    const vidExt = (overrideSnap && overrideSnap.ext) || lastRecordedExt;
     let videoMeta = {};
 
     if (videoBlob && videoBlob.size > 0) {
@@ -1456,7 +1736,7 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/octet-stream',
-            'X-Video-Ext': lastRecordedExt
+            'X-Video-Ext': vidExt
           },
           body: videoBlob
         });
@@ -1468,16 +1748,16 @@
     }
 
     const payload = {
-      mode: snap.mode,
+      mode,
       roomId: currentRoomId,
       maxSmashKmh: stats.maxSmashKmh,
       maxFlightSpeedKmh: stats.maxFlightSpeedKmh,
       smashCount: stats.smashCount,
-      rallyShots: cv.rallyShots,
+      rallyShots: rallyShotsVal,
       teamASteps: stats.teamASteps,
       teamBSteps: stats.teamBSteps,
       players: stats.players,
-      highlights: recordedHighlights,
+      highlights: hlList,
       ...videoMeta
     };
     currentMatchStatsExport = payload;
@@ -1488,6 +1768,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
+      if (res.status === 401) {
+        currentUser = null;
+        renderAuthUI();
+        return false;
+      }
       if (res.ok) {
         const resJson = await res.json().catch(() => null);
         if (resJson && resJson.match && resJson.match.id) {
@@ -1569,7 +1854,13 @@
       };
     }
     renderReplayHighlights(recordedHighlights);
-    replaySummaryStrip.textContent = `Max Smash: ${stats.maxSmashKmh} km/h • Cú đánh: ${cv.rallyShots} • Bước chạy: Đội A ${stats.teamASteps}, Đội B ${stats.teamBSteps}${autoSaved ? ' • ✅ Đã lưu vào Lịch sử!' : ''}`;
+    const saveNote = autoSaved
+      ? ' • ✅ Đã lưu vào tài khoản!'
+      : !currentUser
+        ? ' • 🔐 Đăng nhập bên dưới để lưu lên tài khoản'
+        : '';
+    replaySummaryStrip.textContent = `Max Smash: ${stats.maxSmashKmh} km/h • Cú đánh: ${cv.rallyShots} • Bước chạy: Đội A ${stats.teamASteps}, Đội B ${stats.teamBSteps}${saveNote}`;
+    renderAuthUI();
     switchView('history');
   }
 
@@ -1608,8 +1899,15 @@
   }
 
   async function loadSavedMatches() {
+    renderAuthUI();
+    if (!currentUser) return;
     try {
       const res = await fetch(`/api/matches?room=${encodeURIComponent(currentRoomId)}`);
+      if (res.status === 401) {
+        currentUser = null;
+        renderAuthUI();
+        return;
+      }
       const data = await res.json();
       const list = data.matches || [];
       if (list.length === 0) {
@@ -3294,13 +3592,21 @@
   refreshSavedCornerButton();
   refreshScanPanel();
   renderBroadcastPlayerBars(cv.getPlayerSummaries());
-  loadSavedMatches();
-  fetch('/api/server-info')
-    .then((r) => r.json())
-    .then((info) => {
+  renderAuthUI();
+  Promise.all([
+    fetch('/api/server-info').then((r) => r.json()).catch(() => null),
+    fetch('/api/auth/me').then((r) => r.json()).catch(() => null)
+  ]).then(([info, meData]) => {
+    if (info) {
       if (cloudNoticeBar) cloudNoticeBar.classList.toggle('hidden', !info.isCloud);
-    })
-    .catch(() => {});
+      initGoogleIdentityServices(info.googleClientId || '');
+    }
+    if (meData && meData.user) {
+      currentUser = meData.user;
+    }
+    renderAuthUI();
+    if (currentUser) loadSavedMatches();
+  });
   initAiDetectorIfWanted();
   requestAnimationFrame(tick);
 

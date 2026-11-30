@@ -1,6 +1,9 @@
-# Local runtime match recordings, metadata & self-signed certs
+# Local runtime match recordings, auth store, metadata & self-signed certs
 data/videos/
 data/certs/
 data/matches.json
+data/users.json
+data/video-owners.json
+data/auth-secret.txt
 *.log
 .env

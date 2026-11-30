@@ -1,6 +1,9 @@
 data/videos/*
 data/certs/*
 data/matches.json
+data/users.json
+data/video-owners.json
+data/auth-secret.txt
 *.log
 node_modules
 .git

@@ -17,3 +17,7 @@ services:
         value: "15"
       - key: MAX_VIDEO_STORAGE_MB
         value: "320"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false

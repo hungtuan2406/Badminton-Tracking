@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package.json ./
 
 # Copy application source & static assets (including bundled FP16 TrackNetV3 model)
-COPY server.js cert-gen.js ecosystem.config.js ./
+COPY server.js auth.js cert-gen.js ecosystem.config.js ./
 COPY public ./public
 
 ENV NODE_ENV=production

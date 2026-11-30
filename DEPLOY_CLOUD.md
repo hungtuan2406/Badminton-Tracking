@@ -42,3 +42,20 @@
 ## Lưu ý khi dùng bản Cloud Free (0đ)
 * **Thời gian thức dậy (Cold Start):** Trên gói Free, nếu 15 phút không ai truy cập, server sẽ tự nghỉ — lần mở lại đầu tiên chờ khoảng `30–50 giây` là chạy lại mượt bình thường.
 * **Lưu video lâu dài:** Gói Free dùng ổ cứng tạm của container, khi server khởi động lại video tạm sẽ mất. Sau mỗi trận, bạn bấm **⬇ Tải Video Có Thông Số** về thẳng điện thoại/máy tính để giữ vĩnh viễn.
+
+---
+
+## Bước 3 (Tùy chọn — 2 phút): Bật nút "Đăng nhập bằng Google" thật
+
+Mặc định app đã chạy sẵn **Đăng ký / Đăng nhập bằng Email & Mật khẩu**. Để bật thêm nút **Continue with Google** chính chủ:
+
+1. Vào **[Google Cloud Console](https://console.cloud.google.com/apis/credentials)** (miễn phí).
+2. Bấm **Create Credentials → OAuth client ID** *(nếu lần đầu chưa tạo OAuth consent screen thì chọn **External** → điền tên app `Badminton Vision PRO` → Save)*.
+3. Chọn **Application type:** `Web application`.
+4. Ở mục **Authorized JavaScript origins**, bấm **Add URI** và thêm:
+   * `https://badminton-vision-pro.onrender.com` *(đúng link Render của bạn)*
+   * `http://localhost:3099` *(nếu muốn test cả trên máy)*
+5. Bấm **Create** → Copy mã **`Client ID`** (dạng `123456-xxxx.apps.googleusercontent.com`).
+6. Mở **Render Dashboard → `badminton-vision-pro` → Environment** → thêm biến **`GOOGLE_CLIENT_ID`** = mã vừa copy → bấm **Save, rebuild, and deploy**.
+
+Xong! Nút **Đăng nhập bằng Google** sẽ tự động xuất hiện ngay trên trang web của bạn.

@@ -84,6 +84,24 @@
         </div>
       </div>
 
+      <div class="rail-account" id="railAccountCard">
+        <div id="railGuestBox" class="rail-guest-box">
+          <div class="rail-account-label">👤 Khách (chưa đăng nhập)</div>
+          <button id="btnOpenAuthModal" class="btn btn-rail-auth">🔐 Đăng nhập / Đăng ký</button>
+        </div>
+        <div id="railUserBox" class="rail-user-box hidden">
+          <div class="rail-user-row">
+            <img id="railUserAvatar" class="rail-avatar hidden" alt="Avatar" />
+            <span id="railUserInitials" class="rail-avatar-fallback">U</span>
+            <div class="rail-user-meta">
+              <strong id="railUserName">Người dùng</strong>
+              <small id="railUserEmail">user@email.com</small>
+            </div>
+          </div>
+          <button id="btnLogout" class="btn btn-xs btn-rail-outline">Đăng xuất</button>
+        </div>
+      </div>
+
       <div class="rail-bottom">
         <button id="btnOpenTuning" class="btn btn-rail-outline" title="Cài đặt ánh sáng &amp; cảm biến">⚙️ Tinh chỉnh cảm biến</button>
         <button id="btnMobileConnect" class="btn btn-rail-primary" title="Mở trên điện thoại qua HTTPS">📱 Kết nối Điện thoại</button>
@@ -388,7 +406,20 @@
             <div id="cloudNoticeBar" class="cloud-notice hidden">
               ☁️ <strong>Bản Cloud Free:</strong> Video chỉ lưu tạm trên server — hãy bấm <strong>⬇ Tải Video</strong> sau trận để lưu giữ vĩnh viễn trên máy bạn.
             </div>
-            <div id="savedMatchesList" class="saved-matches-gallery">
+            <div id="historyAuthGate" class="history-auth-gate">
+              <div id="pendingSaveBanner" class="pending-save-banner hidden">
+                🎬 Bạn vừa quay xong 1 trận đấu! Đăng nhập ngay để <strong>tự động lưu video vào tài khoản</strong> của bạn.
+              </div>
+              <div class="auth-gate-icon">🔐</div>
+              <h4>Đăng nhập để xem kho video bạn đã tải lên</h4>
+              <p>Mỗi tài khoản giữ riêng toàn bộ video &amp; thông số Smash cá nhân. Bạn vẫn có thể quay thử tự do không cần đăng nhập.</p>
+              <div id="historyGoogleBtnWrap" class="google-btn-wrap hidden"></div>
+              <div class="auth-gate-actions">
+                <button id="btnHistoryLogin" class="btn btn-primary">🔐 Đăng nhập bằng Email / Google</button>
+                <button id="btnHistoryRegister" class="btn btn-outline">✨ Tạo tài khoản mới</button>
+              </div>
+            </div>
+            <div id="savedMatchesList" class="saved-matches-gallery hidden">
               <div class="empty-note">Chưa có trận đấu nào được lưu.</div>
             </div>
           </section>
@@ -494,6 +525,46 @@
             <li>Đặt chân máy cao ~1.8–2.5m phía sau góc sân, căn 4 góc 1 lần rồi dùng nút <strong>📌 Dùng 4 góc cũ</strong> cho những lần sau.</li>
           </ul>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Login / Register + Google Sign-In Modal -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card auth-modal-card">
+      <div class="modal-head">
+        <h3 id="authModalTitle">🔐 Đăng nhập Tài khoản</h3>
+        <button id="btnCloseAuthModal" class="btn btn-xs btn-outline">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalGoogleBtnWrap" class="google-btn-wrap hidden"></div>
+        <div id="googleSetupHint" class="google-setup-hint">
+          💡 Nút <strong>Đăng nhập bằng Google</strong> sẽ tự hiện khi admin thêm <code>GOOGLE_CLIENT_ID</code> trên server (xem <code>DEPLOY_CLOUD.md</code>). Bạn có thể đăng ký bằng Email bên dưới ngay bây giờ!
+        </div>
+
+        <div class="auth-divider"><span>hoặc dùng Email &amp; Mật khẩu</span></div>
+
+        <div class="auth-tabs" role="tablist">
+          <button id="tabAuthLogin" type="button" class="auth-tab-btn active">Đăng nhập</button>
+          <button id="tabAuthRegister" type="button" class="auth-tab-btn">Đăng ký mới</button>
+        </div>
+
+        <form id="authForm" class="auth-form" autocomplete="on">
+          <div id="authNameField" class="auth-field hidden">
+            <label for="authNameInput">Tên hiển thị / Tên VĐV</label>
+            <input id="authNameInput" type="text" maxlength="40" placeholder="Ví dụ: Tuấn Hưng" autocomplete="name" />
+          </div>
+          <div class="auth-field">
+            <label for="authEmailInput">Email</label>
+            <input id="authEmailInput" type="email" required placeholder="ban@example.com" autocomplete="email" />
+          </div>
+          <div class="auth-field">
+            <label for="authPasswordInput">Mật khẩu <small>(tối thiểu 6 ký tự)</small></label>
+            <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div id="authErrorBox" class="auth-error hidden"></div>
+          <button id="btnAuthSubmit" type="submit" class="btn btn-primary auth-submit-btn">🔐 Đăng nhập</button>
+        </form>
       </div>
     </div>
   </div>
