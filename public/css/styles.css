@@ -2115,6 +2115,67 @@ body {
   100% { transform: translateY(110vh); }
 }
 
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ambientPulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.03); }
+}
+
+.auth-stadium-bg {
+  animation: ambientPulse 9s ease-in-out infinite;
+}
+
+.landing-broadcast-bar {
+  animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-title {
+  animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.hero-lead {
+  animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.hero-broadcast-console {
+  animation: heroFadeUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.hero-broadcast-console:hover {
+  box-shadow: 0 28px 70px rgba(2, 6, 23, 0.82), 0 0 0 1px rgba(56, 189, 248, 0.26);
+}
+
+.auth-portal-card.pro-glass-card {
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.auth-portal-card.pro-glass-card:hover {
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+.ticker-pill,
+.hud-metric-tile,
+.demo-mode-btn {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ticker-pill:hover,
+.hud-metric-tile:hover {
+  transform: translateY(-2px);
+}
+
 .landing-broadcast-bar {
   position: relative;
   z-index: 2;

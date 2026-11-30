@@ -486,31 +486,34 @@
       const dt = Math.min(0.05, Math.max(0.004, (nowMs - lastMs) / 1000));
       lastMs = nowMs;
 
-      // Advance players toward targets cleanly
+      // Advance players toward targets with smooth spring-damped motion
+      const followRate = 1 - Math.exp(-dt * 6.8);
       for (const p of players) {
         const dx = p.tx - p.mx;
         const dy = p.ty - p.my;
         const dist = Math.hypot(dx, dy);
-        if (dist > 0.05) {
-          const speed = Math.min(dist, dt * 4.4);
-          p.mx += (dx / dist) * speed;
-          p.my += (dy / dist) * speed;
-          p.stride += dt * 3.2;
+        if (dist > 0.03) {
+          p.mx += dx * followRate;
+          p.my += dy * followRate;
+          p.stride += dt * (2.6 + Math.min(3.5, dist * 1.4));
           if (Math.random() < dt * 4.5) {
             p.steps += 1;
             heatBlobs.push({ x: p.mx, y: p.my, color: p.color });
             if (heatBlobs.length > 75) heatBlobs.shift();
           }
         }
-        if (p.swing > 0) p.swing = Math.max(0, p.swing - dt * 3.5);
+        if (p.swing > 0) p.swing = Math.max(0, p.swing - dt * 3.1);
       }
 
-      // Advance shuttle trajectory
+      // Advance shuttle trajectory with aerodynamic drag easing
       shuttle.t += dt / shuttle.dur;
       if (shuttle.t >= 1) {
         pickTarget(shuttle.hitterIdx);
       }
-      const f = Math.max(0, Math.min(1, shuttle.t));
+      const rawT = Math.max(0, Math.min(1, shuttle.t));
+      const f = shuttle.isSmash
+        ? 1 - Math.pow(1 - rawT, 1.45)
+        : 0.5 - 0.5 * Math.cos(Math.PI * rawT);
       shuttle.x = shuttle.sx + (shuttle.ex - shuttle.sx) * f;
       shuttle.y = shuttle.sy + (shuttle.ey - shuttle.sy) * f;
       const arcZ = shuttle.isSmash
